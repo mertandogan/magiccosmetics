@@ -221,7 +221,8 @@ class FakeElement {
   }
   closest(selector: string): FakeElement | null {
     const matches = (el: FakeElement) => (selector === "[data-cta]" ? "data-cta" in el.attrs : selector === "a[href]" ? el.tag === "a" && "href" in el.attrs : false);
-    for (let el: FakeElement | null = this; el; el = el.parent) if (matches(el)) return el;
+    if (matches(this)) return this;
+    for (let el = this.parent; el; el = el.parent) if (matches(el)) return el;
     return null;
   }
 }
