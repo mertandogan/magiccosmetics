@@ -1,15 +1,15 @@
 # Magic Cosmetics UK site: app overlay
 
-Only the files written for this site on top of the Higgsfield `scroll-scrub` website scaffold.
+Only the files written for this site on top of the Higgsfield `scroll-scrub` website scaffold, plus its film, plate and OG media.
 The `app/` files in this branch are byte-identical to the deployed Higgsfield build `76dfa46` (checked file by file with sha256 on 2026-12-06), except for two deliberate differences: the powder product images are held back (see Powder images) and the three font files are the fontsource originals (see Fonts). Four scaffold files that the build also changed are not copied here, only as a patch (see Scaffold changes).
 
-First pushed 2026-11-08. Synced 2026-11-11 (`ba20e8f`) and 2026-12-06 (`76dfa46`: the blog and its publishing API, the Turkish version of the site, copy for end users, a steadier scroll film on phones).
+First pushed 2026-11-08. Synced 2026-11-11 (`ba20e8f`) and 2026-12-06 (`76dfa46`: the blog and its publishing API, the Turkish version of the site, copy for end users, a steadier scroll film on phones). The media (18 files, about 43 MB) were added on 2026-12-06, each checked by sha256 against the Higgsfield repository at `76dfa46`.
 
 Copy the `app/` folder of this branch over a fresh scaffold checkout (same relative paths), then:
 
 1. Patch `app/src/server.ts` so both `applySecurityHeaders(...)` calls receive `request` as a second argument.
 2. From the scaffold root run `patch -p1 < patches/scaffold.patch` (see Scaffold changes). Do step 1 first, the patch builds on it.
-3. Add the media that is produced separately under `app/public/assets/`: `world/scene-01..04` (`.mp4`, `-poster.webp`, `-mobile.mp4`, `-mobile-poster.webp`), `plates/powder-smoke.webp`, `og/magic-og.jpg`. The old `lifestyle/barber-counter.webp` is no longer used.
+3. Media: the film (`app/public/assets/world/scene-01..04`, `.mp4`, `-poster.webp`, `-mobile.mp4`, `-mobile-poster.webp`), `plates/powder-smoke.webp` and `og/magic-og.jpg` are in this branch. Only the powder images (see Powder images) and the two share cover images (see Share cover) are missing. The old `lifestyle/barber-counter.webp` is no longer used.
 4. `bun install && bun run build`, then `bun test tests/*.test.ts` from `app/` (100 tests at `76dfa46`).
 5. For the blog, set the secret `BLOG_INGEST_TOKEN` in the website settings and deploy once. The tables come from `app/migrations/0002_blog.sql` (`0001` is the scaffold's own; one database is shared by preview and production, so migrations only add). `app/BLOG-API.md` describes the publishing API.
 
@@ -50,4 +50,4 @@ The deployed build serves trimmed copies of the same three files (about 28 KB fo
 
 ## Not included on purpose
 
-`node_modules`, `dist`, `packages/` (vendored scaffold), `src/routeTree.gen.ts` and `bun.lock` (generated), the four scaffold files above (only the patch), the film, plate and OG images, and the powder images.
+`node_modules`, `dist`, `packages/` (vendored scaffold), `src/routeTree.gen.ts` and `bun.lock` (generated), the four scaffold files above (only the patch), the powder images and the two share cover images.
