@@ -22,8 +22,8 @@ export type Guide = {
 export const GUIDES: Guide[] = [
   {
     slug: "how-to-define-curls",
-    title: "How to define curls: a step-by-step routine for men",
-    description: "Learn how to define curls in six steps: wash, detangle, apply curl cream to wet hair, scrunch and leave to dry. A simple routine for men.",
+    title: "How to define curls: a step-by-step routine",
+    description: "Learn how to define curls in six steps: wash, detangle, apply curl cream to wet hair, scrunch and leave to dry. A simple routine for any curl type.",
     kicker: "Curl care",
     published: "2026-11-08",
     updated: "2026-11-08",

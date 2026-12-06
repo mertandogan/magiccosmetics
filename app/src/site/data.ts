@@ -1,31 +1,52 @@
+import { HOME_FAQS_TR } from "./data-tr";
+import { isTrHost, type Locale, type T } from "./i18n";
 import manifest from "./products-manifest.json";
 
 export const SITE_URL = "https://magiccosmetics.co.uk";
 /**
- * Flip to true when the new Shopify store at shop.magiccosmetics.co.uk is live and its product handles match our keys.
- * Until then Shop now, Add to bag and the newsletter form use the current store, so the shared preview has no dead buttons.
- * At launch magiccosmetics.co.uk is served by this site, so this MUST be true before the domain moves.
+ * Where Shop now, Add to bag and the newsletter form send people: our one Shopify store, whose own product and collection handles are used below.
+ * Today that store is served from magiccosmetics.co.uk. When this site takes over that domain, the store moves to shop.magiccosmetics.co.uk,
+ * and this MUST be flipped to true first: otherwise every shop link would point back at this site.
  */
 export const CHECKOUT_LIVE = false;
 export const SHOP_URL = CHECKOUT_LIVE ? "https://shop.magiccosmetics.co.uk" : "https://magiccosmetics.co.uk";
 export const SHOP_HOST = SHOP_URL.replace("https://", "");
-/** Handles on the current store (several do not match their titles there, so these are mapped by title). */
-const CURRENT_STORE_PRODUCTS: Record<string, string> = {
+/**
+ * Turkish site (see magic-cosmetics-tr-en-plan). TR_DOMAIN_LIVE: magiccosmetics.com.tr serves this site, so the language switch and the redirect go there.
+ * GEO_REDIRECT_LIVE: send first-time visitors from Turkey to the Turkish site; switched on only after the owner approves.
+ * TR_SHOP_URL: the Turkish Shopify store. Murat opened it on 2026-12-06 at shop.magiccosmetics.com.tr and asked for Shop now to go there (its DNS record
+ * was still missing that day). Set to null to bring back "coming soon" instead of Shop now.
+ */
+export const TR_SITE_ORIGIN = "https://magiccosmetics.com.tr";
+export const TR_DOMAIN_LIVE = false;
+export const GEO_REDIRECT_LIVE = false;
+export const TR_SHOP_URL: string | null = "https://shop.magiccosmetics.com.tr";
+/** The Turkish store's own product handles, by our product key. Empty until its products exist: every Turkish Shop now then goes to the store's front page and the cards show no Add to bag. */
+export const TR_STORE_PRODUCTS: Record<string, string> = {};
+/** Where Shop now goes in each language. The Turkish site has no store until TR_SHOP_URL is set, so it points to the contact page and says "coming soon". */
+export function shopFor(locale: Locale): { href: string; ready: boolean } {
+  if (locale === "tr") return TR_SHOP_URL ? { href: TR_SHOP_URL, ready: true } : { href: "/pages/contact", ready: false };
+  return { href: SHOP_URL, ready: true };
+}
+/** The site that is canonical for a language: the Turkish pages are canonical on the Turkish domain only once it serves them. */
+export const originFor = (locale: Locale) => (locale === "tr" && TR_DOMAIN_LIVE ? TR_SITE_ORIGIN : SITE_URL);
+/** The store's own product handles, each checked against the live store on 5 December 2026 (every one answers directly, none through a redirect). */
+const STORE_PRODUCTS: Record<string, string> = {
   "curl-cream-200ml": "magic-cosmetics-curl-cream-200ml",
-  "curl-cream-pump-200ml": "magic-cosmetics-curl-cream-200ml-copy",
+  "curl-cream-pump-200ml": "magic-cosmetics-curl-cream-pump-200ml",
   "curl-cream-pump-400ml": "magic-cosmetics-curl-cream-pump-400ml",
   "avocado-oil-curl-cream-250ml": "magic-cosmetics-avocado-oil-curl-cream-250ml",
-  "avocado-oil-curl-cream-pump-200ml": "magic-cosmetics-avocado-oil-curl-cream-pump-400ml-copy",
-  "avocado-oil-curl-cream-pump-400ml": "magic-cosmetics-avocado-oil-curl-cream-pump-200ml",
+  "avocado-oil-curl-cream-pump-200ml": "magic-cosmetics-avocado-oil-curl-cream-pump-200ml",
+  "avocado-oil-curl-cream-pump-400ml": "magic-cosmetics-avocado-oil-curl-cream-pump-400ml",
   "curl-therapy-keratin-200ml": "magic-cosmetics-curl-therapy-keratin-200ml",
-  "curl-therapy-protein-200ml": "magic-cosmetics-curl-therapy-keratin-200ml-copy",
+  "curl-therapy-protein-200ml": "magic-cosmetics-curl-therapy-protein-200ml",
   "hair-styling-powder-gum-01": "magic-cosmetics-hair-styling-powder-20g-gum-01",
   "hair-styling-powder-berry-02": "magic-cosmetics-hair-styling-powder-20g-berry-02",
   "hair-styling-powder-melon-03": "magic-cosmetics-hair-styling-powder-20g-melon-03",
 };
-const CURRENT_STORE_COLLECTIONS: Record<string, string> = { "curl-care": "curl-care-treatment", "styling-powder": "powder-wax" };
-/** Only the production domain may be indexed; any other host (preview, workers.dev) gets noindex and a blocking robots.txt. */
-export const isProductionHost = (host: string) => ["magiccosmetics.co.uk", "www.magiccosmetics.co.uk"].includes(host.toLowerCase().split(":")[0]);
+const STORE_COLLECTIONS: Record<string, string> = { "curl-care": "curl-care-treatment", "styling-powder": "powder-wax" };
+/** Only the production domains may be indexed (the English one and the Turkish one); any other host (preview, workers.dev) gets noindex and a blocking robots.txt. */
+export const isProductionHost = (host: string) => ["magiccosmetics.co.uk", "www.magiccosmetics.co.uk"].includes(host.toLowerCase().split(":")[0]) || isTrHost(host);
 /** Browser chrome colour (stage black from the design brief). */
 export const THEME_COLOR = "#0a0b09";
 export const BRAND = {
@@ -96,7 +117,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     key: "curl-cream-pump-400ml", name: "Curl Cream Pump", size: "400ml", line: "Curl Cream", collection: "curl-care", pack: "Pump bottle", price: 19.99,
-    short: "The larger pump bottle of our lightweight leave-in curl cream, made for regular and salon use.",
+    short: "The larger pump bottle of our lightweight leave-in curl cream, made for regular use at a lower price per 100ml.",
     benefits: ["Softens and moisturises", "Defines curl pattern", "Larger 400ml pump", "For all curl types"],
     how: CURL_HOW, suitable: "Curly and wavy hair, all curl types.", faqs: CURL_FAQ,
     guides: ["how-to-define-curls", "why-is-my-curly-hair-frizzy"], hasImage: true,
@@ -117,7 +138,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     key: "avocado-oil-curl-cream-pump-400ml", name: "Avocado Oil Curl Cream Pump", size: "400ml", line: "Avocado Oil Curl Cream", collection: "curl-care", pack: "Pump bottle", price: 19.99,
-    short: "The same avocado oil curl cream in a larger 400ml pump bottle, made for regular and salon use.",
+    short: "The same avocado oil curl cream in a larger 400ml pump bottle, made for regular use at a lower price per 100ml.",
     benefits: ["Enriched with avocado oil", "Softens and moisturises", "Defines curls and waves", "Larger 400ml pump"],
     how: CURL_HOW, suitable: "Dry or thirsty curls and waves.", faqs: CURL_FAQ,
     guides: ["how-to-define-curls", "why-is-my-curly-hair-frizzy"], hasImage: true,
@@ -199,16 +220,47 @@ export const COLLECTIONS: Record<string, { title: string; h1: string; descriptio
 export function productsIn(collection: string) {
   return PRODUCTS.filter((p) => p.collection === collection);
 }
+/** The short "how to choose" lines under each collection, written from the products' own descriptions. */
+export const COLLECTION_CHOICES: Record<string, string[]> = {
+  "curl-care": [
+    "Curl Cream: the lightweight everyday leave-in for all curl types.",
+    "Avocado Oil Curl Cream: creamier, for thirstier curls and waves.",
+    "Curl Therapy Keratin or Protein: a treatment for tired, frizz-prone curls.",
+  ],
+  "styling-powder": [
+    "GUM 01: strong hold, volume and texture.",
+    "BERRY 02: flexible hold you can restyle through the day.",
+    "MELON 03: a natural hold for a lighter look.",
+  ],
+};
+/** Heading above the other products of the same collection on a product page. */
+export const MORE_FROM: Record<string, string> = { "curl-care": "More from curl care", "styling-powder": "More from hair styling powder" };
+/** The part of a product page title after the name. */
+export const PRODUCT_SUFFIX: Record<Product["line"], string> = {
+  "Curl Cream": "Leave-in Curl Cream",
+  "Avocado Oil Curl Cream": "Leave-in Curl Cream",
+  "Curl Therapy": "Curl Treatment",
+  "Hair Styling Powder": "Matte Volume Powder",
+};
+/** Questions and answers in a language: the English text is the key (see i18n.tsx), so English comes back unchanged. */
+export const faqsIn = (faqs: Faq[], t: T): Faq[] => faqs.map((f) => ({ q: t(f.q), a: t(f.a) }));
 export const productByKey = (key: string) => PRODUCTS.find((p) => p.key === key);
 export const money = (n: number) => `£${n.toFixed(2)}`;
 export const shopUrl = (p: Product) => {
-  if (CHECKOUT_LIVE) return `${SHOP_URL}/products/${p.key}`;
-  const handle = CURRENT_STORE_PRODUCTS[p.key];
+  const handle = STORE_PRODUCTS[p.key];
   return handle ? `${SHOP_URL}/products/${handle}` : SHOP_URL;
 };
-export const shopCollectionUrl = (handle: string) =>
-  CHECKOUT_LIVE ? `${SHOP_URL}/collections/${handle}` : `${SHOP_URL}/collections/${CURRENT_STORE_COLLECTIONS[handle] ?? "all"}`;
-export const productTitle = (p: Product) => `${p.name} ${p.size}`;
+export const shopCollectionUrl = (handle: string) => `${SHOP_URL}/collections/${STORE_COLLECTIONS[handle] ?? "all"}`;
+/** Name and size, in a language. The size goes through the dictionary too, because Turkish writes "200 ml" with a space. */
+export const productTitle = (p: Product, t?: T) => `${t ? t(p.name) : p.name} ${t ? t(p.size) : p.size}`;
+/** The product in the store of a language: the English store's own handle, or the Turkish store's page for it once its handle is known (null before that). */
+export const storeUrlFor = (p: Product, locale: Locale): string | null => {
+  if (locale !== "tr") return shopUrl(p);
+  const handle = TR_STORE_PRODUCTS[p.key];
+  return TR_SHOP_URL && handle ? `${TR_SHOP_URL}/products/${handle}` : null;
+};
+/** The lowest curl care price, shown as "from" wherever the site talks about price. */
+export const FROM_PRICE = money(Math.min(...productsIn("curl-care").map((p) => p.price)));
 
 export const FINDER = [
   { key: "frizz", word: "Frizz", line: "Dry, rough or puffy curls that will not settle.", products: ["curl-cream-pump-200ml", "avocado-oil-curl-cream-pump-200ml"], guide: "why-is-my-curly-hair-frizzy", guideLabel: "Why is my curly hair frizzy?" },
@@ -218,6 +270,9 @@ export const FINDER = [
   { key: "hold", word: "Will not hold", line: "A style that drops after an hour.", products: ["hair-styling-powder-gum-01", "hair-styling-powder-berry-02"], guide: "how-to-use-hair-styling-powder", guideLabel: "Which powder to pick" },
 ];
 
+/** The kinetic words under the film: the products' own claims. */
+export const MARQUEE = ["Softens", "Moisturises", "Defines", "Hydrates", "Repairs", "Instant volume", "Matte finish"];
+
 export const ROUTINE = [
   { t: "Wash gently, condition well", d: "Detangle with your fingers or a wide-tooth comb while the conditioner is still in." },
   { t: "Apply to soaking wet hair", d: "Work curl cream through each section, then scrunch upwards so curls clump together." },
@@ -225,11 +280,15 @@ export const ROUTINE = [
 ];
 
 export const HOME_FAQS: Faq[] = [
-  { q: "What is Magic Cosmetics?", a: "Magic Cosmetics is a UK men's grooming brand, founded in the United Kingdom and trusted by barbers. It sells curl creams, curl treatments and hair styling powders direct to customers." },
+  { q: "What is Magic Cosmetics?", a: "Magic Cosmetics is a UK curl care and hair styling brand. It sells leave-in curl creams, curl treatments and hair styling powders direct to customers, with delivery across the UK." },
   { q: "Which curl cream should I choose?", a: "Curl Cream is the lightweight everyday leave-in. Avocado Oil Curl Cream is creamier and suits thirstier curls. Curl Therapy Keratin and Protein are treatments for tired, frizz-prone curls." },
+  { q: "Do I need a styling tool to get defined curls?", a: "No. A leave-in curl cream applied to wet hair does the defining. Scrunch upwards and let your curls dry without touching them. A diffuser on a low heat is optional." },
+  { q: "How much do your curl creams cost?", a: `Our leave-in curl creams start at ${FROM_PRICE} for 200ml. The 400ml pump bottles are ${money(productByKey("curl-cream-pump-400ml")?.price ?? 19.99)}, which works out cheaper per 100ml. Current prices are always shown at checkout.` },
   { q: "How do I use hair styling powder?", a: "Apply it to dry hair, shake a small amount onto your fingertips or at the roots, work it through and style as normal. Build up gradually for more hold." },
   { q: "What is the difference between GUM 01, BERRY 02 and MELON 03?", a: "All three are matte 20g styling powders. GUM 01 gives strong hold, BERRY 02 gives flexible hold and MELON 03 gives a natural hold." },
   { q: "Do you deliver across the UK?", a: `Yes. We deliver within the UK, with free standard delivery on orders over £${FREE_DELIVERY_OVER}. Delivery options and times are shown at checkout.` },
   { q: "Where do I check out?", a: `Shop now takes you to our secure Shopify checkout at ${SHOP_HOST}, where you see current prices, stock and delivery options before you pay.` },
-  { q: "Can barbers get a free Styling Powder?", a: "Yes. Enter your barber code at checkout and a free Styling Powder 20g is added to your order." },
 ];
+
+/** The questions on the home page and in its FAQPage data. The Turkish list has its own answers: no pound prices and no UK delivery. */
+export const homeFaqs = (locale: Locale): Faq[] => (locale === "tr" ? HOME_FAQS_TR(Boolean(TR_SHOP_URL)) : HOME_FAQS);

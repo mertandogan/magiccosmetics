@@ -54,6 +54,8 @@ export interface ScrollScrubProps {
   theme: ScrollScrubTheme;
   className?: string;
   onActiveSectionChange?: (index: number) => void;
+  /** Accessible name of the chapter buttons. */
+  chaptersLabel?: string;
 }
 
 interface Segment {
@@ -174,6 +176,7 @@ export function ScrollScrub({
   theme,
   className,
   onActiveSectionChange,
+  chaptersLabel = "Scroll chapters",
 }: ScrollScrubProps) {
   const rootRef = useRef<HTMLElement>(null);
   const controllerRef = useRef<Controller | null>(null);
@@ -655,7 +658,7 @@ export function ScrollScrub({
           <span />
         </div>
 
-        <nav aria-label="Scroll chapters" className="scroll-scrub__route">
+        <nav aria-label={chaptersLabel} className="scroll-scrub__route">
           {scenes.map((scene, index) => (
             <button
               aria-current={activeSection === index ? "step" : undefined}
@@ -672,8 +675,10 @@ export function ScrollScrub({
 
       <div className="scroll-scrub__story">
         {segments.map((segment) => {
-          const bandStyle: CSSProperties = {
-            minHeight: `${Math.max(segment.weight, 0.2) * 100}dvh`,
+          // The weight is a number of screens. The stylesheet turns it into svh, which keeps its value while
+          // the mobile URL bar slides in and out, so the geometry measured in layout() never goes stale.
+          const bandStyle: ThemeStyle = {
+            "--ss-weight": Math.max(segment.weight, 0.2),
           };
 
           if (segment.kind === "connector") {

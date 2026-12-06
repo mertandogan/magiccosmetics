@@ -15,6 +15,8 @@ import { Shell } from "../site/shell";
 import { collLink } from "../site/shell";
 import { THEME_COLOR } from "../site/data";
 import { reportHiggsfieldError } from "../lib/higgsfield-error-reporting";
+import { currentLocale } from "../site/current-locale";
+import { LocaleProvider, htmlLang, ogLocale, useT, type Locale } from "../site/i18n";
 // Page metadata (browser <title>/favicon + social og: tags) committed into the
 // repo by the marketplace meta API and read at BUILD time — no runtime fetch.
 // Editing it via the app settings UI rewrites this file and redeploys the app.
@@ -24,7 +26,9 @@ declare const __HF_DESIGN_INSPECTOR__: boolean;
 
 // Built-in defaults for any field that isn't set in app-meta.json.
 const DEFAULT_TITLE = "Magic Cosmetics | Curl Care and Hair Styling Powder UK";
-const DEFAULT_DESCRIPTION = "Curl creams, curl therapy and hair styling powder from Magic Cosmetics, a UK men's grooming brand.";
+const DEFAULT_DESCRIPTION = "Curl creams, curl therapy and hair styling powder from Magic Cosmetics, a UK curl care brand.";
+const DEFAULT_TITLE_TR = "Magic Cosmetics | Bukle Bakımı ve Saç Şekillendirici Pudra";
+const DEFAULT_DESCRIPTION_TR = "Magic Cosmetics: durulanmayan bukle kremleri, bukle terapi bakımları ve mat saç şekillendirici pudra.";
 
 type AppMeta = {
   og_title?: string | null;
@@ -69,9 +73,10 @@ function toOwnAssetUrl(value: string | null | undefined): string | null {
   }
 }
 
-function buildHead(meta: AppMeta) {
-  const title = meta.og_title ?? DEFAULT_TITLE;
-  const description = meta.og_description ?? DEFAULT_DESCRIPTION;
+function buildHead(meta: AppMeta, locale: Locale) {
+  // The Turkish site has its own title and description; app-meta.json only describes the English one.
+  const title = locale === "tr" ? DEFAULT_TITLE_TR : (meta.og_title ?? DEFAULT_TITLE);
+  const description = locale === "tr" ? DEFAULT_DESCRIPTION_TR : (meta.og_description ?? DEFAULT_DESCRIPTION);
   const ogImage = toOwnAssetUrl(meta.og_image_url);
   const favicon = toOwnAssetUrl(meta.favicon_url);
   const ogVideo = toOwnAssetUrl(meta.og_video_url);
@@ -86,7 +91,7 @@ function buildHead(meta: AppMeta) {
       { name: "theme-color", content: THEME_COLOR },
       { name: "robots", content: "index, follow, max-image-preview:large" },
       { property: "og:site_name", content: "Magic Cosmetics" },
-      { property: "og:locale", content: "en_GB" },
+      { property: "og:locale", content: ogLocale(locale) },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
@@ -107,23 +112,26 @@ function buildHead(meta: AppMeta) {
       { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/outfit-latin-wght-normal.woff2", crossOrigin: "anonymous" as const },
       { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/ibm-plex-mono-latin-400-normal.woff2", crossOrigin: "anonymous" as const },
       ...(favicon ? [{ rel: "icon", href: favicon, type: "image/svg+xml" }] : []),
+      // The only feed is the English blog's.
+      ...(locale === "tr" ? [] : [{ rel: "alternate", type: "application/rss+xml", title: "Magic Cosmetics blog", href: "/blog/rss.xml" }]),
     ],
   };
 }
 
 function NotFoundComponent() {
+  const t = useT();
   return (
     <Shell>
       <div className="nf">
         <b>404</b>
-        <h1>This page has left the stage.</h1>
-        <p className="lede">The page you are looking for does not exist or has moved.</p>
+        <h1>{t("This page has left the stage.")}</h1>
+        <p className="lede">{t("The page you are looking for does not exist or has moved.")}</p>
         <div>
           <Link to="/" className="cta-shop">
-            Back to home
+            {t("Back to home")}
           </Link>
           <Link {...collLink("curl-care")} className="frame-btn">
-            Shop curl care
+            {t("Shop curl care")}
           </Link>
         </div>
       </div>
@@ -134,6 +142,7 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
+  const t = useT();
   useEffect(() => {
     reportHiggsfieldError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
@@ -142,8 +151,8 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     <div className="mc">
       <div className="nf">
         <b>Oops</b>
-        <h1>This page didn't load.</h1>
-        <p className="lede">Something went wrong on our side. Try again, or head back home.</p>
+        <h1>{t("This page didn't load.")}</h1>
+        <p className="lede">{t("Something went wrong on our side. Try again, or head back home.")}</p>
         <div>
           <button
             type="button"
@@ -153,10 +162,10 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             }}
             className="cta-shop"
           >
-            Try again
+            {t("Try again")}
           </button>
           <a href="/" className="frame-btn">
-            Go home
+            {t("Go home")}
           </a>
         </div>
       </div>
@@ -166,7 +175,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // Read the committed page metadata at build time (no runtime fetch).
-  head: () => buildHead(appMeta),
+  head: () => buildHead(appMeta, currentLocale()),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -174,8 +183,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const locale = currentLocale();
   return (
-    <html lang="en-GB" data-theme="default-dark" style={{ colorScheme: "dark" }}>
+    <html lang={htmlLang(locale)} data-locale={locale} data-theme="default-dark" style={{ colorScheme: "dark" }}>
       {/* Marketplace apps are permanently dark: data-theme is pinned on <html>
           above. Do not add quanta's bootstrapScript/ThemeController, a theme
           toggle, or a light mode. */}
@@ -192,6 +202,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const locale = currentLocale();
 
   useEffect(() => {
     if (!__HF_DESIGN_INSPECTOR__) {
@@ -214,8 +225,10 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <LocaleProvider value={locale}>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+      </LocaleProvider>
     </QueryClientProvider>
   );
 }

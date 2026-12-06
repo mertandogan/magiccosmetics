@@ -1,19 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useMemo } from "react";
 
 import { ScrollScrub } from "@/components/scroll-scrub/scroll-scrub";
-import { scrollScrubScenes, scrollScrubTheme } from "@/scroll-scrub-scenes";
-import { HOME_FAQS, productsIn } from "@/site/data";
-import { Barbers, Faq, Finder, Journal, Marquee, Powder, Range, Routine } from "@/site/sections";
+import { fetchLatestPosts } from "@/lib/api/blog.functions";
+import { buildScenes, scrollScrubTheme } from "@/scroll-scrub-scenes";
+import { FROM_PRICE, homeFaqs, productsIn } from "@/site/data";
+import { currentLocale } from "@/site/current-locale";
+import { makeT, useLocale, useT } from "@/site/i18n";
+import { Faq, Finder, Journal, Marquee, Powder, Range, Routine, Value } from "@/site/sections";
 import { faqLd, itemListLd, orgLd, pageHead, siteLd } from "@/site/seo";
 import { Shell } from "@/site/shell";
 
 export const Route = createFileRoute("/")({
+  // The newest blog posts for the journal row. If the blog has no posts yet, or its database cannot be read, this is simply an empty list.
+  loader: () => fetchLatestPosts({ data: { limit: 3 } }),
   head: () => {
+    const locale = currentLocale();
+    const t = makeT(locale);
     const base = pageHead({
-      title: "Curl Cream & Styling Powder for Men UK | Magic Cosmetics",
-      description: "Leave-in curl cream, curl therapy and matte hair styling powder from Magic Cosmetics, a UK men's grooming brand. Sold direct with UK delivery.",
+      locale,
+      title: t("Curl Cream & Hair Styling Powder UK | Magic Cosmetics"),
+      description: t("Leave-in curl cream from {price}, curl therapy and matte hair styling powder from Magic Cosmetics, a UK curl care brand. Sold direct with UK delivery.", { price: FROM_PRICE }),
       path: "/",
-      ld: [orgLd(), siteLd(), faqLd(HOME_FAQS), itemListLd("Curl care", productsIn("curl-care")), itemListLd("Hair styling powder", productsIn("styling-powder"))],
+      ld: [orgLd(locale), siteLd(locale), faqLd(homeFaqs(locale)), itemListLd(t("Curl care"), productsIn("curl-care"), locale), itemListLd(t("Hair styling powder"), productsIn("styling-powder"), locale)],
     });
     return {
       ...base,
@@ -28,16 +37,23 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const posts = Route.useLoaderData();
+  const locale = useLocale();
+  const t = useT();
+  // The scenes are rebuilt only when the language changes: the film restarts whenever it gets new ones.
+  const scenes = useMemo(() => buildScenes(locale), [locale]);
+  const tr = locale === "tr";
   return (
     <Shell>
-      <ScrollScrub scenes={scrollScrubScenes} theme={scrollScrubTheme} />
+      <ScrollScrub scenes={scenes} theme={scrollScrubTheme} chaptersLabel={t("Scroll chapters")} />
       <Marquee />
       <Finder />
       <Powder />
       <Range />
-      <Barbers />
+      {/* The price section and the blog row are English only until the Turkish store has prices and the blog has Turkish posts. */}
+      {tr ? null : <Value />}
       <Routine />
-      <Journal />
+      <Journal posts={tr ? [] : posts} />
       <Faq />
     </Shell>
   );

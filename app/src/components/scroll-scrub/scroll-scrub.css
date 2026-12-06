@@ -11,7 +11,8 @@
   top: 0;
   z-index: 0;
   width: 100%;
-  height: 100dvh;
+  height: 100vh;
+  height: 100lvh;
   overflow: hidden;
   background: var(--ss-bg);
 }
@@ -128,13 +129,16 @@
 .scroll-scrub__story {
   position: relative;
   z-index: 3;
-  margin-top: -100dvh;
+  margin-top: -100vh;
+  margin-top: -100lvh;
   pointer-events: none;
 }
 
 .scroll-scrub__chapter,
 .scroll-scrub__connector-band {
   position: relative;
+  min-height: calc(var(--ss-weight, 1) * 100vh);
+  min-height: calc(var(--ss-weight, 1) * 100svh);
 }
 
 .scroll-scrub__chapter-pin {
@@ -142,7 +146,8 @@
   top: 0;
   display: flex;
   align-items: center;
-  min-height: 100dvh;
+  min-height: 100vh;
+  min-height: 100svh;
   padding: clamp(5rem, 9vw, 8rem) clamp(1.25rem, 6vw, 6rem);
   pointer-events: none;
 }
@@ -274,7 +279,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .scroll-scrub__chapter {
-    min-height: 100dvh !important;
+    min-height: 100vh !important;
+    min-height: 100svh !important;
   }
 
   .scroll-scrub__connector-band {

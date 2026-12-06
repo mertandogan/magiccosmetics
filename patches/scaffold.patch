@@ -1,0 +1,92 @@
+diff --git a/app/app.manifest.json b/app/app.manifest.json
+index f43f487..b96db75 100644
+--- a/app/app.manifest.json
++++ b/app/app.manifest.json
+@@ -1,5 +1,5 @@
+ {
+-  "db": false,
++  "db": true,
+   "r2": false,
+   "kv": false,
+   "durableObject": null
+diff --git a/app/package.json b/app/package.json
+index 0ece17d..8d6881e 100644
+--- a/app/package.json
++++ b/app/package.json
+@@ -39,6 +39,7 @@
+     "embla-carousel-react": "^8.6.0",
+     "input-otp": "^1.4.2",
+     "lucide-react": "^1.23.0",
++    "marked": "^18.4.0",
+     "next-themes": "^0.4.6",
+     "radix-ui": "^1.6.2",
+     "react": "^19.2.7",
+diff --git a/app/src/lib/bindings.server.ts b/app/src/lib/bindings.server.ts
+index dcbea17..777a4f0 100644
+--- a/app/src/lib/bindings.server.ts
++++ b/app/src/lib/bindings.server.ts
+@@ -24,6 +24,8 @@ type AppEnv = {
+   CONTAINER?: DurableObjectNamespace;
+   HF_ENV?: string;
+   APP_SLUG?: string;
++  // Secret set in the website settings (Secrets). Authorises the blog publishing API; the API refuses every call without it.
++  BLOG_INGEST_TOKEN?: string;
+ };
+ 
+ export function bindings(): AppEnv {
+diff --git a/app/src/server.ts b/app/src/server.ts
+index 2048710..1f31607 100644
+--- a/app/src/server.ts
++++ b/app/src/server.ts
+@@ -2,7 +2,14 @@ import "./lib/error-capture";
+ 
+ import { consumeLastCapturedError } from "./lib/error-capture";
+ import { renderErrorPage } from "./lib/error-page";
++import { decideLocale, localeCookie, type LocaleDecision } from "./lib/locale.server";
+ import { applySecurityHeaders } from "./lib/security-headers.server";
++import { GEO_REDIRECT_LIVE, SITE_URL, TR_DOMAIN_LIVE, TR_SITE_ORIGIN } from "./site/data";
++import { registerTr } from "./site/i18n";
++import { TR } from "./site/i18n-tr";
++
++// The Turkish text is the same for every request, so it is registered once, when the Worker starts.
++registerTr(TR);
+ 
+ type ServerEntry = {
+   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
+@@ -38,12 +45,34 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
+   });
+ }
+ 
++/** Remember a chosen language and tell caches that a page can differ by cookie. */
++function withLocale(response: Response, decision: LocaleDecision): Response {
++  const html = (response.headers.get("content-type") ?? "").includes("text/html");
++  if (!decision.setCookie && !html) return response;
++  const headers = new Headers(response.headers);
++  if (decision.setCookie) headers.append("set-cookie", localeCookie(decision.setCookie));
++  if (html) headers.append("vary", "Cookie");
++  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
++}
++
+ export default {
+   async fetch(request: Request, env: unknown, ctx: unknown) {
+     try {
++      const decision = decideLocale(request, {
++        country: (request as Request & { cf?: { country?: string } }).cf?.country ?? null,
++        geoRedirect: GEO_REDIRECT_LIVE,
++        trOrigin: TR_DOMAIN_LIVE ? TR_SITE_ORIGIN : null,
++        enOrigin: TR_DOMAIN_LIVE ? SITE_URL : null,
++      });
++      if (decision.redirectTo) {
++        return withLocale(applySecurityHeaders(new Response(null, { status: 302, headers: { location: decision.redirectTo } }), request), decision);
++      }
++      // The app reads the language from this header. It is always set here, so a visitor cannot send their own.
++      const headers = new Headers(request.headers);
++      headers.set("x-mc-locale", decision.locale);
+       const handler = await getServerEntry();
+-      const response = await handler.fetch(request, env, ctx);
+-      return applySecurityHeaders(await normalizeCatastrophicSsrResponse(response), request);
++      const response = await handler.fetch(new Request(request, { headers }), env, ctx);
++      return withLocale(applySecurityHeaders(await normalizeCatastrophicSsrResponse(response), request), decision);
+     } catch (error) {
+       console.error(error);
+       return applySecurityHeaders(

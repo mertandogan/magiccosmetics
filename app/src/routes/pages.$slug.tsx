@@ -1,21 +1,22 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
-import { BRAND, FREE_DELIVERY_OVER } from "@/site/data";
+import { currentLocale } from "@/site/current-locale";
+import { BRAND, FREE_DELIVERY_OVER, FROM_PRICE, TR_SHOP_URL, money, productByKey } from "@/site/data";
+import { pagesTr, type InfoPage } from "@/site/data-tr";
+import { makeT, useLocale, useT, type Locale } from "@/site/i18n";
 import { breadcrumbLd, orgLd, pageHead } from "@/site/seo";
 import { Crumbs, Shell } from "@/site/shell";
 
-type Page = { title: string; description: string; h1: string; lede: string; body: { h: string; p: string[] }[] };
-
 /** Only pages whose content is fully known. Privacy, terms and returns follow once company details and policies are confirmed. */
-const PAGES: Record<string, Page> = {
+const PAGES: Record<string, InfoPage> = {
   about: {
-    title: "About Magic Cosmetics | UK Men's Grooming Brand",
-    description: "Magic Cosmetics is a UK men's grooming brand with curl creams, curl treatments and hair styling powders, trusted by barbers and sold direct.",
+    title: "About Magic Cosmetics | UK Curl Care and Styling Brand",
+    description: "Magic Cosmetics is a UK curl care and hair styling brand: leave-in curl creams, curl treatments and matte styling powders, sold direct at fair prices.",
     h1: "About Magic Cosmetics",
-    lede: "Magic Cosmetics is a UK men's grooming brand. Our range is curl creams, curl treatments and hair styling powders, sold direct to you.",
+    lede: "Magic Cosmetics is a UK curl care and hair styling brand. Our range is leave-in curl creams, curl treatments and hair styling powders, sold direct to you.",
     body: [
-      { h: "The range", p: ["Our curl care is built around leave-in creams and treatments that soften, moisturise and define curls. Our hair styling powders add instant volume, texture and a matte finish.", "Magic Cosmetics was founded in the UK and sells direct. Shop now takes you to our secure checkout, where you see current prices, stock and delivery options before you pay."] },
-      { h: "For barbers", p: ["Barbers trust Magic Cosmetics. If you have a barber code, enter it at checkout and a free Styling Powder 20g is added to your order."] },
+      { h: "The range", p: ["Our curl care is built around leave-in creams and treatments that soften, moisturise and define curls. Our hair styling powders add instant volume, texture and a matte finish.", "Magic Cosmetics is a UK brand and sells direct. Shop now takes you to our secure checkout, where you see current prices, stock and delivery options before you pay."] },
+      { h: "Fairly priced", p: [`Soft, defined curls should not come with a premium price tag. Our leave-in curl creams start at ${FROM_PRICE} and our hair styling powders are ${money(productByKey("hair-styling-powder-gum-01")?.price ?? 9.99)}. Every price is shown on the product page and confirmed at checkout.`] },
       { h: "Where to find us", p: [`${BRAND.name}, ${BRAND.street}, ${BRAND.locality} ${BRAND.postcode}. Email ${BRAND.email}.`] },
     ],
   },
@@ -31,16 +32,19 @@ const PAGES: Record<string, Page> = {
   },
   contact: {
     title: "Contact Magic Cosmetics",
-    description: "Contact Magic Cosmetics by email or post. Ask about orders, products or a barber code.",
+    description: "Contact Magic Cosmetics by email or post. Ask about orders or products.",
     h1: "Contact us",
-    lede: "Questions about an order, a product or a barber code? Email us and we will reply.",
+    lede: "Questions about an order or a product? Email us and we will reply.",
     body: [
       { h: "Email", p: [BRAND.email] },
       { h: "Post", p: [`${BRAND.name}, ${BRAND.street}, ${BRAND.locality} ${BRAND.postcode}`] },
-      { h: "Barber codes", p: ["Barbers can ask for a code that adds a free Styling Powder 20g at checkout. Email us with the name of your barbershop."] },
     ],
   },
 };
+
+/** The Turkish pages are written for Turkey (no UK address, delivery or pound prices), not translated from these. */
+const PAGES_TR = pagesTr(BRAND.email, Boolean(TR_SHOP_URL));
+const pagesFor = (locale: Locale) => (locale === "tr" ? PAGES_TR : PAGES);
 
 export const Route = createFileRoute("/pages/$slug")({
   loader: ({ params }) => {
@@ -48,34 +52,40 @@ export const Route = createFileRoute("/pages/$slug")({
     return { slug: params.slug };
   },
   head: ({ params }) => {
-    const pg = PAGES[params.slug];
+    const locale = currentLocale();
+    const pg = pagesFor(locale)[params.slug];
     if (!pg) return {};
     return pageHead({
       title: pg.title,
       description: pg.description,
       path: `/pages/${params.slug}`,
+      locale,
       ld: [
-        orgLd(),
-        breadcrumbLd([
-          { name: "Home", path: "/" },
-          { name: pg.h1, path: `/pages/${params.slug}` },
-        ]),
+        orgLd(locale),
+        breadcrumbLd(
+          [
+            { name: makeT(locale)("Home"), path: "/" },
+            { name: pg.h1, path: `/pages/${params.slug}` },
+          ],
+          locale,
+        ),
       ],
     });
   },
-  component: InfoPage,
+  component: InfoPageView,
 });
 
-function InfoPage() {
+function InfoPageView() {
   const { slug } = Route.useParams();
-  const pg = PAGES[slug];
+  const t = useT();
+  const pg = pagesFor(useLocale())[slug];
   return (
     <Shell>
       <section className="page">
         <div className="article">
           <Crumbs
             items={[
-              { name: "Home", href: "/" },
+              { name: t("Home"), href: "/" },
               { name: pg.h1, href: `/pages/${slug}` },
             ]}
           />
@@ -84,8 +94,8 @@ function InfoPage() {
           {pg.body.map((s) => (
             <section key={s.h}>
               <h2>{s.h}</h2>
-              {s.p.map((t) => (
-                <p key={t}>{t}</p>
+              {s.p.map((line) => (
+                <p key={line}>{line}</p>
               ))}
             </section>
           ))}
