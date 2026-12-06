@@ -1,28 +1,35 @@
-# Magic Cosmetics UK site: app overlay
+# Magic Cosmetics UK site: full source
 
-Only the files written for this site on top of the Higgsfield `scroll-scrub` website scaffold, plus its film, plate and OG media.
-The `app/` files in this branch are byte-identical to the deployed Higgsfield build `76dfa46` (checked file by file with sha256 on 2026-12-06), except for two deliberate differences: the powder product images are held back (see Powder images) and the three font files are the fontsource originals (see Fonts). Four scaffold files that the build also changed are not copied here, only as a patch (see Scaffold changes).
+This branch holds the full buildable Higgsfield project behind the Magic Cosmetics UK site: the `scroll-scrub` website scaffold, the vendored `app/packages/`, the site's own code and its film, plate and OG media.
+Every file is byte-identical to the deployed Higgsfield build `76dfa46` (website `magiccosmetics-uk`, branch `main`), except for these deliberate differences:
 
-First pushed 2026-11-08. Synced 2026-11-11 (`ba20e8f`) and 2026-12-06 (`76dfa46`: the blog and its publishing API, the Turkish version of the site, copy for end users, a steadier scroll film on phones). The media (18 files, about 43 MB) were added on 2026-12-06, each checked by sha256 against the Higgsfield repository at `76dfa46`.
+- The powder product images are held back (see Powder images): the `hair-styling-powder-*` files are left out, and `app/src/site/data.ts` and `app/src/site/products-manifest.json` are the held-back versions.
+- The two share cover images are still only on the Higgsfield CDN (see Share cover).
+- The root `.gitignore` also ignores `dist`, `.DS_Store` and `.tanstack` (Higgsfield's lists only `node_modules`; `app/.gitignore` is Higgsfield's own).
 
-Copy the `app/` folder of this branch over a fresh scaffold checkout (same relative paths), then:
+First pushed 2026-11-08 as an overlay. Synced 2026-11-11 (`ba20e8f`) and 2026-12-06 (`76dfa46`: the blog and its publishing API, the Turkish version of the site, copy for end users, a steadier scroll film on phones). The full scaffold and vendored packages were added on 2026-12-06 from the Higgsfield repository at `76dfa46`, so no copy-over or patch step is needed any more.
 
-1. Patch `app/src/server.ts` so both `applySecurityHeaders(...)` calls receive `request` as a second argument.
-2. From the scaffold root run `patch -p1 < patches/scaffold.patch` (see Scaffold changes). Do step 1 first, the patch builds on it.
-3. Media: the film (`app/public/assets/world/scene-01..04`, `.mp4`, `-poster.webp`, `-mobile.mp4`, `-mobile-poster.webp`), `plates/powder-smoke.webp` and `og/magic-og.jpg` are in this branch. Only the powder images (see Powder images) and the two share cover images (see Share cover) are missing. The old `lifestyle/barber-counter.webp` is no longer used.
-4. `bun install && bun run build`, then `bun test tests/*.test.ts` from `app/` (100 tests at `76dfa46`).
-5. For the blog, set the secret `BLOG_INGEST_TOKEN` in the website settings and deploy once. The tables come from `app/migrations/0002_blog.sql` (`0001` is the scaffold's own; one database is shared by preview and production, so migrations only add). `app/BLOG-API.md` describes the publishing API.
+## Build and test
 
-## Scaffold changes
+From `app/`:
 
-Four scaffold files were changed for the blog and the Turkish version. They are not part of the overlay, only `patches/scaffold.patch`, which is made against the scaffold files as they are after step 1:
+```bash
+cd app && bun install && bun run build
+bun test tests/*.test.ts
+```
+
+The project is bun-only (no npm, npx or yarn). `app/src/routeTree.gen.ts` is generated; do not edit it by hand.
+
+For the blog, set the secret `BLOG_INGEST_TOKEN` and deploy once. The tables come from `app/migrations/0002_blog.sql` (`0001` is the scaffold's own; one database is shared by preview and production, so migrations only add). `app/BLOG-API.md` describes the publishing API.
+
+## Scaffold changes for this site
+
+Four scaffold files were changed for the blog and the Turkish version (already applied in this branch):
 
 - `app/package.json`: adds `marked`, which cleans blog articles.
 - `app/app.manifest.json`: `"db": true`, because the blog needs the database.
 - `app/src/lib/bindings.server.ts`: adds the `BLOG_INGEST_TOKEN` secret to the `AppEnv` type.
-- `app/src/server.ts`: decides the language of every request (`decideLocale`), passes it on in the `x-mc-locale` header, remembers a chosen language in a cookie and registers the Turkish text once when the Worker starts.
-
-If the patch does not apply cleanly on a newer scaffold, make the same four changes by hand.
+- `app/src/server.ts`: decides the language of every request (`decideLocale`), passes it on in the `x-mc-locale` header, remembers a chosen language in a cookie, registers the Turkish text once when the Worker starts, and passes `request` to both `applySecurityHeaders(...)` calls.
 
 ## Shop and language switches (read before launch)
 
@@ -45,9 +52,8 @@ The images and cut-outs of the three hair styling powders are held back until th
 
 ## Fonts
 
-`app/public/fonts` holds the unmodified fontsource latin files: Outfit variable (`@fontsource-variable/outfit` 5.3.0) and IBM Plex Mono 400 and 500, all under the SIL Open Font License 1.1.
-The deployed build serves trimmed copies of the same three files (about 28 KB for Outfit and 7.7 KB for each Plex Mono, instead of 32 KB and about 15 KB each), so it is slightly lighter. The typefaces are the same.
+`app/public/fonts` holds the trimmed copies that the deployed build serves: Outfit variable (`@fontsource-variable/outfit` 5.3.0) and IBM Plex Mono 400 and 500, all under the SIL Open Font License 1.1.
 
 ## Not included on purpose
 
-`node_modules`, `dist`, `packages/` (vendored scaffold), `src/routeTree.gen.ts` and `bun.lock` (generated), the four scaffold files above (only the patch), the powder images and the two share cover images.
+`node_modules`, `dist`, `.env` files, the powder images and the two share cover images.
