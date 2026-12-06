@@ -5,6 +5,8 @@ The `app/` files in this branch are byte-identical to the deployed Higgsfield bu
 
 First pushed 2026-11-08. Synced 2026-11-11 (`ba20e8f`) and 2026-12-06 (`76dfa46`: the blog and its publishing API, the Turkish version of the site, copy for end users, a steadier scroll film on phones).
 
+The branch `claude/guide-h2-measurement` goes beyond `76dfa46` and is not in the deployed build yet: question-form H2 headings in the guides, and the measurement kit (cookie card, Tag Manager loader, CSP hosts, `app/MEASUREMENT.md`). The kit does nothing until a container ID is set in `app/src/site/measurement.ts`, so a restore behaves as before. The byte-identical statement above describes `claude/site-overlay`, not this branch.
+
 Copy the `app/` folder of this branch over a fresh scaffold checkout (same relative paths), then:
 
 1. Patch `app/src/server.ts` so both `applySecurityHeaders(...)` calls receive `request` as a second argument.

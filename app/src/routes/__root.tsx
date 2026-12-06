@@ -4,10 +4,11 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import baseCss from "../site/base.css?url";
 import siteCss from "../site/site.css?url";
@@ -17,6 +18,8 @@ import { THEME_COLOR } from "../site/data";
 import { reportHiggsfieldError } from "../lib/higgsfield-error-reporting";
 import { currentLocale } from "../site/current-locale";
 import { LocaleProvider, htmlLang, ogLocale, useT, type Locale } from "../site/i18n";
+import { ConsentBanner } from "../site/consent-banner";
+import { startMeasurement, type Measurement } from "../site/tag-manager";
 // Page metadata (browser <title>/favicon + social og: tags) committed into the
 // repo by the marketplace meta API and read at BUILD time — no runtime fetch.
 // Editing it via the app settings UI rewrites this file and redeploys the app.
@@ -203,6 +206,8 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const locale = currentLocale();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const measurement = useRef<Measurement | null>(null);
 
   useEffect(() => {
     if (!__HF_DESIGN_INSPECTOR__) {
@@ -223,11 +228,24 @@ function RootComponent() {
       });
   }, []);
 
+  // Measurement starts only on the real sites and once a Tag Manager container is set (see site/measurement.ts).
+  useEffect(() => {
+    const m = startMeasurement();
+    measurement.current = m;
+    return () => m.stop();
+  }, []);
+
+  // Moving between pages does not reload the page, so each move is reported from here.
+  useEffect(() => {
+    measurement.current?.pageView();
+  }, [pathname]);
+
   return (
     <QueryClientProvider client={queryClient}>
       <LocaleProvider value={locale}>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
+        <ConsentBanner />
       </LocaleProvider>
     </QueryClientProvider>
   );
