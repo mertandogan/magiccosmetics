@@ -3,8 +3,7 @@
 This branch holds the full buildable Higgsfield project behind the Magic Cosmetics UK site: the `scroll-scrub` website scaffold, the vendored `app/packages/`, the site's own code and its film, plate and OG media.
 Every file is byte-identical to the deployed Higgsfield build `76dfa46` (website `magiccosmetics-uk`, branch `main`), except for these deliberate differences:
 
-- The powder product images are held back (see Powder images): the `hair-styling-powder-*` files are left out, and `app/src/site/data.ts` and `app/src/site/products-manifest.json` are the held-back versions.
-- The two share cover images are still only on the Higgsfield CDN (see Share cover).
+- `app/src/app-meta.json`: `og_image_url` is the site's own `/assets/og/magic-og.jpg` instead of the identical copy on the Higgsfield CDN (see Share cover).
 - The root `.gitignore` also ignores `dist`, `.DS_Store` and `.tanstack` (Higgsfield's lists only `node_modules`; `app/.gitignore` is Higgsfield's own).
 
 First pushed 2026-11-08 as an overlay. Synced 2026-11-11 (`ba20e8f`) and 2026-12-06 (`76dfa46`: the blog and its publishing API, the Turkish version of the site, copy for end users, a steadier scroll film on phones). The full scaffold and vendored packages were added on 2026-12-06 from the Higgsfield repository at `76dfa46`, so no copy-over or patch step is needed any more.
@@ -44,11 +43,11 @@ The Turkish version uses the English text as the key. The Turkish text is in `ap
 
 ## Powder images
 
-The images and cut-outs of the three hair styling powders are held back until their labels are confirmed. In this branch the powder line in `app/src/site/data.ts` carries `hasImage: false` and `app/src/site/products-manifest.json` has no `hair-styling-powder-*` entries, so those pages fall back to the plate and the hold label. The deployed build has `hasImage: true`, three manifest entries and the `hair-styling-powder-*` files in `app/public/assets/products/`. To bring them back, copy those files and the three manifest entries from the Higgsfield repository and set `hasImage: true` on that line.
+The six `hair-styling-powder-*` images in `app/public/assets/products/`, their three entries in `app/src/site/products-manifest.json` and `hasImage: true` on the powder line of `app/src/site/data.ts` are the same as the deployed build (sha256-checked on 2026-12-06). They were held back until 2026-12-06, when the owner asked to add them.
 
 ## Share cover
 
-`app/src/app-meta.json` points `og_image_url` and `marketplace_cover_url` at images on the Higgsfield CDN, and `app/src/site/seo.ts` uses `og_image_url` as the default share image. Those two image files are not in this repo.
+The default share image is the site's own `app/public/assets/og/magic-og.jpg` (1200x630). It is byte-identical to the image on the Higgsfield CDN that the Higgsfield build's `app-meta.json` names, so `og_image_url` now points at the local file and link previews work on any host. `marketplace_cover_url` (1800x1200) still names the Higgsfield CDN: only the Higgsfield marketplace feed reads it, the site itself never renders it, and the template check needs a value there.
 
 ## Fonts
 
@@ -56,4 +55,4 @@ The images and cut-outs of the three hair styling powders are held back until th
 
 ## Not included on purpose
 
-`node_modules`, `dist`, `.env` files, the powder images and the two share cover images.
+`node_modules`, `dist`, `.env` files and the Higgsfield marketplace cover image (used only by the Higgsfield feed).
