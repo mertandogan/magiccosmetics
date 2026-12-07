@@ -50,4 +50,4 @@ Workers Free'de HTTP isteği başına 10 ms CPU sınırı vardır; Paid'de varsa
 
 ## Yerelde deneme
 
-`bun run build`, sonra `app/` içinde `npx wrangler@4.171.1 d1 migrations apply DB --local -c wrangler.deploy.jsonc` ve `npx wrangler@4.171.1 dev --local -c wrangler.deploy.jsonc --var BLOG_INGEST_TOKEN:<en-az-24-karakterlik-deneme-değeri>`. `bun run dev` çalışmaz: SSR paketi `cloudflare:workers` içe aktarır ve yalnızca workerd'de çalışır.
+`bun run build`, sonra wrangler'ı `app/` dışında bir dizine kur: `mkdir /tmp/wr && cd /tmp/wr && npm init -y && npm install wrangler@4.171.1`. `npx wrangler` `app/` içinde EOVERRIDE hatası verir (`package.json` içindeki Bun `overrides` alanı); workflow da bu yüzden wrangler'ı ayrı bir dizine kurar. Sonra `app/` içinde `/tmp/wr/node_modules/.bin/wrangler d1 migrations apply DB --local -c wrangler.deploy.jsonc` ve `/tmp/wr/node_modules/.bin/wrangler dev --local -c wrangler.deploy.jsonc --var BLOG_INGEST_TOKEN:<en-az-24-karakterlik-deneme-değeri>`. `bun run dev` çalışmaz: SSR paketi `cloudflare:workers` içe aktarır ve yalnızca workerd'de çalışır.

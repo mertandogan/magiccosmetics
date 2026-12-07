@@ -87,16 +87,29 @@ jobs:
       - name: Build
         run: bun run build
 
+      # wrangler app/ dışında bir dizine kurulur: `npx` app/ içinde çalışınca npm, package.json'daki
+      # Bun `overrides` alanını doğrular ve EOVERRIDE hatasıyla durur.
+      - name: Install wrangler
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/wrangler"
+          mkdir -p "$dir"
+          cd "$dir"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "wrangler@${WRANGLER_VERSION}"
+          echo "$dir/node_modules/.bin" >> "$GITHUB_PATH"
+          "$dir/node_modules/.bin/wrangler" --version
+
       # Paketi Cloudflare'e göndermeden derler; migration'dan önce bir kapı görevi görür.
       - name: Wrangler dry run
-        run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy --dry-run --outdir "$RUNNER_TEMP/wrangler-out" -c wrangler.deploy.jsonc
+        run: wrangler deploy --dry-run --outdir "$RUNNER_TEMP/wrangler-out" -c wrangler.deploy.jsonc
 
       - name: Apply D1 migrations
         if: ${{ !inputs.dry_run && inputs.migrate }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --yes "wrangler@${WRANGLER_VERSION}" d1 migrations apply DB --remote -c wrangler.deploy.jsonc
+        run: wrangler d1 migrations apply DB --remote -c wrangler.deploy.jsonc
 
       - name: Deploy Worker
         id: deploy
@@ -106,7 +119,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          npx --yes "wrangler@${WRANGLER_VERSION}" deploy -c wrangler.deploy.jsonc 2>&1 | tee "$RUNNER_TEMP/deploy.log"
+          wrangler deploy -c wrangler.deploy.jsonc 2>&1 | tee "$RUNNER_TEMP/deploy.log"
           url="$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -n 1 || true)"
           echo "url=${url}" >> "$GITHUB_OUTPUT"
 
@@ -126,7 +139,7 @@ jobs:
             echo "::error::BLOG_INGEST_TOKEN en az 24 karakter olmalı."
             exit 1
           fi
-          printf '%s' "$BLOG_INGEST_TOKEN" | npx --yes "wrangler@${WRANGLER_VERSION}" secret put BLOG_INGEST_TOKEN -c wrangler.deploy.jsonc
+          printf '%s' "$BLOG_INGEST_TOKEN" | wrangler secret put BLOG_INGEST_TOKEN -c wrangler.deploy.jsonc
 
       # workers.dev adresinde sayfa açılıyor mu ve noindex geliyor mu (önizleme adresi indekslenmemeli).
       - name: Smoke test
