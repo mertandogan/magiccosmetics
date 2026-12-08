@@ -35,7 +35,9 @@ export function applySecurityHeaders(response: Response, request?: Request): Res
   if (request && !production) headers.set("X-Robots-Tag", "noindex, nofollow");
   headers.set("Content-Security-Policy", contentSecurityPolicy(measurementEnabled(), production));
   if (production) headers.set("X-Frame-Options", "DENY");
-  headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
+  // The exact host only. `includeSubDomains; preload` would also pin shop.* (Shopify), mail and every other subdomain to HTTPS for two years,
+  // and `preload` is a request to the browsers' built-in lists that is hard to take back. Add them once every subdomain is known to be HTTPS-only.
+  headers.set("Strict-Transport-Security", "max-age=63072000");
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");

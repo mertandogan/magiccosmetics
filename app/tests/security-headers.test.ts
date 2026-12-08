@@ -25,3 +25,13 @@ test("forbids framing on the production domains, and only there", () => {
     expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
   }
 });
+
+test("HSTS pins the exact host only: no includeSubDomains, no preload", () => {
+  for (const host of ["magiccosmetics.com.tr", "magiccosmetics.co.uk", "magiccosmetics.acme.workers.dev"]) {
+    const response = applySecurityHeaders(new Response("ok"), new Request(`https://${host}/`));
+    const hsts = response.headers.get("strict-transport-security") ?? "";
+    expect(hsts).toMatch(/^max-age=\d+$/);
+    expect(hsts).not.toContain("includeSubDomains");
+    expect(hsts).not.toContain("preload");
+  }
+});
