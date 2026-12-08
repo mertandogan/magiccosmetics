@@ -39,17 +39,17 @@
 
   // Şimdilik özel alan adı yok: site https://magiccosmetics.<hesap-alt-alanı>.workers.dev adresinde açılır ve
   // noindex gelir (kod yalnızca üretim alan adlarını indekslenebilir sayar).
-  "workers_dev": true
+  "workers_dev": true,
 
-  // LANSMAN GÜNÜ: bölgeler Cloudflare'de "active" olduktan sonra bu bloğun yorumu kaldırılır (PR ile).
-  // Özel alan adı, aynı adda CNAME/A kaydı olan bir ana bilgisayara bağlanamaz: önce apex A ve www CNAME
-  // kayıtları silinir. shop.magiccosmetics.co.uk Shopify'da kalır, ona dokunulmaz.
-  // Ayrıntı: DEPLOY-CLOUDFLARE.md, "Lansman günü".
-  //
-  // "routes": [
-  //   { "pattern": "magiccosmetics.co.uk", "custom_domain": true },
-  //   { "pattern": "www.magiccosmetics.co.uk", "custom_domain": true },
-  //   { "pattern": "magiccosmetics.com.tr", "custom_domain": true },
-  //   { "pattern": "www.magiccosmetics.com.tr", "custom_domain": true }
-  // ]
+  // Özel alan adları. Yayın sırası: önce .com.tr (aşağıdaki iki satır), sonra .co.uk.
+  // Önkoşul: bölge Cloudflare'de "active" ve çakışan apex A ile www CNAME kayıtları silinmiş
+  // (özel alan adı, aynı adda CNAME/A kaydı olan bir ana bilgisayara bağlanamaz; aksi halde wrangler deploy hata verir).
+  // shop.* alt alanları Shopify'da kalır, ona dokunulmaz. Ayrıntı: DEPLOY-CLOUDFLARE.md, "Lansman günü".
+  "routes": [
+    { "pattern": "magiccosmetics.com.tr", "custom_domain": true },
+    { "pattern": "www.magiccosmetics.com.tr", "custom_domain": true }
+    // .co.uk satırları UK lansmanında eklenir (.co.uk bölgesi "active" olduktan ve çakışan kayıtlar silindikten sonra):
+    // { "pattern": "magiccosmetics.co.uk", "custom_domain": true },
+    // { "pattern": "www.magiccosmetics.co.uk", "custom_domain": true }
+  ]
 }

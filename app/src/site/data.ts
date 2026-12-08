@@ -15,12 +15,13 @@ export const SHOP_HOST = SHOP_URL.replace("https://", "");
  * Turkish site (see magic-cosmetics-tr-en-plan). TR_DOMAIN_LIVE: magiccosmetics.com.tr serves this site, so the language switch and the redirect go there.
  * GEO_REDIRECT_LIVE: send first-time visitors from Turkey to the Turkish site; switched on only after the owner approves.
  * TR_SHOP_URL: the Turkish Shopify store. Murat opened it on 2026-12-06 at shop.magiccosmetics.com.tr and asked for Shop now to go there (its DNS record
- * was still missing that day). Set to null to bring back "coming soon" instead of Shop now.
+ * was still missing that day). Set to null to bring back "coming soon" instead of Shop now. It is null while the store only shows its password page
+ * ("Opening soon", checked 2026-12-08): the Turkish pages must not say the store is open. Put the store address back the day the password page is removed.
  */
 export const TR_SITE_ORIGIN = "https://magiccosmetics.com.tr";
-export const TR_DOMAIN_LIVE = false;
+export const TR_DOMAIN_LIVE = true;
 export const GEO_REDIRECT_LIVE = false;
-export const TR_SHOP_URL: string | null = "https://shop.magiccosmetics.com.tr";
+export const TR_SHOP_URL: string | null = null;
 /** The Turkish store's own product handles, by our product key. Empty until its products exist: every Turkish Shop now then goes to the store's front page and the cards show no Add to bag. */
 export const TR_STORE_PRODUCTS: Record<string, string> = {};
 /** Where Shop now goes in each language. The Turkish site has no store until TR_SHOP_URL is set, so it points to the contact page and says "coming soon". */
