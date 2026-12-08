@@ -33,10 +33,27 @@ Site Cloudflare Workers (SSR) ve D1 üzerinde çalışır. Deploy elle tetikleni
 
 ## Lansman günü
 
-Geçiş sırası: mağaza hazır, `CHECKOUT_LIVE = true`, sonra alan adı siteye. Önkoşul: iki bölge de Cloudflare'de "active" (nameserver'lar değişti), kayıtlar 123-reg listesiyle karşılaştırıldı, `shop.magiccosmetics.co.uk` Shopify'da bağlı ve birincil.
+Yayın sırası: önce `magiccosmetics.com.tr` (TR), sonra `magiccosmetics.co.uk` (UK). İki alan adı da aynı Worker'a bağlanır; dil, alan adından gelir.
+
+### 1. magiccosmetics.com.tr (ilk)
+
+Bu PR (`TR_DOMAIN_LIVE = true`, `TR_SHOP_URL = null`, `.com.tr` `routes`) yalnızca `.com.tr` bölgesi "active" olunca birleştirilir: aksi halde sonraki her gerçek deploy `routes` adımında hata verir.
+
+Önkoşul: `magiccosmetics.com.tr` Cloudflare'de "active" (Türkticaret'te nameserver'lar Cloudflare'in verdiği ikisi). 8 Aralık'taki canlı DNS: `A @` 31.186.11.254, `CNAME www` apex'e, `CNAME shop` `shops.myshopify.com`; MX, TXT, AAAA, CAA ve DNSSEC (DS) yok; e-posta alt alanı yok. Cloudflare'de `shop` kaydı "yalnızca DNS" (gri bulut) kalır.
+
+1. Cloudflare DNS: `A @` ve `CNAME www` kayıtlarını sil (`shop` kalır).
+2. Bu PR'ı birleştir, Actions > Deploy to Cloudflare, `dry_run` kapalı.
+3. Doğrulama: `https://magiccosmetics.com.tr/` 200, `lang="tr-TR"`, `X-Robots-Tag` yok, `X-Frame-Options: DENY`, kanonik `https://magiccosmetics.com.tr/`; `www` apex'e tek adımda 301; `/robots.txt` indekse izin veriyor ve TR sitemap'ini gösteriyor; "Şimdi al" yerine "çok yakında" ve `/pages/contact`.
+4. TR mağaza açıldığı gün (şifre sayfası kalktığında): `TR_SHOP_URL` mağaza adresine geri verilir, `TR_STORE_PRODUCTS` mağazadaki ürün tutamaklarıyla doldurulur, ölçüm ve CSP `form-action` kontrol edilir.
+
+`TR_DOMAIN_LIVE` açıkken dil düğmesi ve `hreflang` İngilizce tarafı `magiccosmetics.co.uk` adresine gösterir. UK alan adı henüz Shopify mağazasıyken bu bağlantılar mağazada karşılığı olmayan yollar için 404 verir; UK lansmanı bu pencereyi kapatır.
+
+### 2. magiccosmetics.co.uk (sonra)
+
+Geçiş sırası: mağaza hazır, `CHECKOUT_LIVE = true`, sonra alan adı siteye. Önkoşul: `.co.uk` bölgesi Cloudflare'de "active" (nameserver'lar değişti), kayıtlar 123-reg listesiyle karşılaştırıldı, `shop.magiccosmetics.co.uk` Shopify'da bağlı ve birincil.
 
 1. Çakışan DNS kayıtlarını sil: özel alan adı, aynı adda CNAME veya A kaydı olan bir ana bilgisayara bağlanamaz (apex A, `www` CNAME). `shop.*` ve posta kayıtlarına dokunma.
-2. `app/wrangler.deploy.jsonc` içindeki `routes` bloğunun yorumunu kaldır, PR ile birleştir, deploy'u çalıştır. Token'da bölge izinleri (Zone DNS Edit, Workers Routes Edit) yoksa wrangler yetki hatası verir; token'a eklenip yeniden çalıştırılır.
+2. `app/wrangler.deploy.jsonc` içindeki `routes` bloğuna `.co.uk` iki satırını ekle (yorumunu kaldır), `CHECKOUT_LIVE = true` yap, PR ile birleştir, deploy'u çalıştır. Token'da bölge izinleri (Zone DNS Edit, Workers Routes Edit) yoksa wrangler yetki hatası verir; token'a eklenip yeniden çalıştırılır.
 3. Güvenlik başlığı: Higgsfield barındırması `frame-ancestors` başlığını kendisi koyuyordu, Cloudflare'de bunu kimse koymaz. Bu yüzden Worker üretim alan adlarında (`isProductionHost`) `frame-ancestors 'none'` ve `X-Frame-Options: DENY` gönderir; önizleme adreslerinde (Higgsfield, workers.dev) göndermez (`src/lib/security-headers.server.ts`, `tests/security-headers.test.ts`).
 4. Eski Shopify adresleri (`src/lib/legacy-redirects.server.ts`, `tests/legacy-redirects.test.ts`): `www` ana makinesi her zaman alan adının kendisine 301 gider. `CHECKOUT_LIVE = true` olunca `magiccosmetics.co.uk` üzerindeki eski adresler 301 alır: sitede karşılığı olan ürün, koleksiyon ve sayfalar sitenin kendi adresine (`/products/<anahtar>`, `/collections/curl-care`, `/pages/about`), mağazaya ait her şey (`/cart`, `/account`, `/policies/*`, karşılığı olmayan ürün ve koleksiyonlar) `shop.magiccosmetics.co.uk` altındaki aynı yola gider. Yeni bir ürün sayfası eklenirse `STORE_PRODUCTS` eşlemesi (`src/site/data.ts`) güncellenir.
 
