@@ -37,8 +37,8 @@ Geçiş sırası: mağaza hazır, `CHECKOUT_LIVE = true`, sonra alan adı siteye
 
 1. Çakışan DNS kayıtlarını sil: özel alan adı, aynı adda CNAME veya A kaydı olan bir ana bilgisayara bağlanamaz (apex A, `www` CNAME). `shop.*` ve posta kayıtlarına dokunma.
 2. `app/wrangler.deploy.jsonc` içindeki `routes` bloğunun yorumunu kaldır, PR ile birleştir, deploy'u çalıştır. Token'da bölge izinleri (Zone DNS Edit, Workers Routes Edit) yoksa wrangler yetki hatası verir; token'a eklenip yeniden çalıştırılır.
-3. Güvenlik başlığı: Higgsfield barındırması `frame-ancestors` başlığını kendisi koyuyordu (bkz. `src/lib/security-headers.server.ts` yorumu). Cloudflare'de bunu kimse koymaz. Lansmandan önce yalnızca üretim alan adlarına `frame-ancestors 'none'` eklenmeli; Higgsfield önizlemesini kırmamak için o adreste eklenmez.
-4. Eski Shopify `/products/*` ve `/collections/*` adresleri için 301 kuralı ayrı bir iştir.
+3. Güvenlik başlığı: Higgsfield barındırması `frame-ancestors` başlığını kendisi koyuyordu, Cloudflare'de bunu kimse koymaz. Bu yüzden Worker üretim alan adlarında (`isProductionHost`) `frame-ancestors 'none'` ve `X-Frame-Options: DENY` gönderir; önizleme adreslerinde (Higgsfield, workers.dev) göndermez (`src/lib/security-headers.server.ts`, `tests/security-headers.test.ts`).
+4. Eski Shopify adresleri (`src/lib/legacy-redirects.server.ts`, `tests/legacy-redirects.test.ts`): `www` ana makinesi her zaman alan adının kendisine 301 gider. `CHECKOUT_LIVE = true` olunca `magiccosmetics.co.uk` üzerindeki eski adresler 301 alır: sitede karşılığı olan ürün, koleksiyon ve sayfalar sitenin kendi adresine (`/products/<anahtar>`, `/collections/curl-care`, `/pages/about`), mağazaya ait her şey (`/cart`, `/account`, `/policies/*`, karşılığı olmayan ürün ve koleksiyonlar) `shop.magiccosmetics.co.uk` altındaki aynı yola gider. Yeni bir ürün sayfası eklenirse `STORE_PRODUCTS` eşlemesi (`src/site/data.ts`) güncellenir.
 
 ## Geri alma
 

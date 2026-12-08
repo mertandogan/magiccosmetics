@@ -2,9 +2,10 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { legacyRedirect } from "./lib/legacy-redirects.server";
 import { decideLocale, localeCookie, type LocaleDecision } from "./lib/locale.server";
 import { applySecurityHeaders } from "./lib/security-headers.server";
-import { GEO_REDIRECT_LIVE, SITE_URL, TR_DOMAIN_LIVE, TR_SITE_ORIGIN } from "./site/data";
+import { CHECKOUT_LIVE, GEO_REDIRECT_LIVE, SHOP_URL, SITE_URL, TR_DOMAIN_LIVE, TR_SITE_ORIGIN } from "./site/data";
 import { registerTr } from "./site/i18n";
 import { TR } from "./site/i18n-tr";
 
@@ -58,6 +59,11 @@ function withLocale(response: Response, decision: LocaleDecision): Response {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      // Old store addresses and www hosts get a permanent redirect before anything is rendered. Store addresses only once the store has moved (CHECKOUT_LIVE).
+      const moved = request.method === "GET" || request.method === "HEAD" ? legacyRedirect(new URL(request.url), { shopOrigin: CHECKOUT_LIVE ? SHOP_URL : null }) : null;
+      if (moved) {
+        return applySecurityHeaders(new Response(null, { status: 301, headers: { location: moved, "cache-control": "public, max-age=3600" } }), request);
+      }
       const decision = decideLocale(request, {
         country: (request as Request & { cf?: { country?: string } }).cf?.country ?? null,
         geoRedirect: GEO_REDIRECT_LIVE,
