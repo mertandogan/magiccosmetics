@@ -251,6 +251,10 @@ export const shopUrl = (p: Product) => {
   return handle ? `${SHOP_URL}/products/${handle}` : SHOP_URL;
 };
 export const shopCollectionUrl = (handle: string) => `${SHOP_URL}/collections/${STORE_COLLECTIONS[handle] ?? "all"}`;
+/** Our own product key for a handle of the old store address (null when this site has no page for that product): used to send old product links to the new page. */
+export const productKeyForStoreHandle = (handle: string): string | null => Object.keys(STORE_PRODUCTS).find((key) => STORE_PRODUCTS[key] === handle) ?? null;
+/** Our own collection key for a collection handle of the old store address (null when this site has no page for it). */
+export const collectionKeyForStoreHandle = (handle: string): string | null => Object.keys(STORE_COLLECTIONS).find((key) => STORE_COLLECTIONS[key] === handle) ?? null;
 /** Name and size, in a language. The size goes through the dictionary too, because Turkish writes "200 ml" with a space. */
 export const productTitle = (p: Product, t?: T) => `${t ? t(p.name) : p.name} ${t ? t(p.size) : p.size}`;
 /** The product in the store of a language: the English store's own handle, or the Turkish store's page for it once its handle is known (null before that). */

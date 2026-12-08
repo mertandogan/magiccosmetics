@@ -6,9 +6,11 @@ import { isProductionHost } from "../site/data";
  */
 export function applySecurityHeaders(response: Response, request?: Request): Response {
   const headers = new Headers(response.headers);
-  if (request && !isProductionHost(new URL(request.url).host)) headers.set("X-Robots-Tag", "noindex, nofollow");
-  // The deployment platform owns `frame-ancestors`; setting it here would add
-  // a second, intersecting policy that can block the host preview.
+  const production = request ? isProductionHost(new URL(request.url).host) : false;
+  if (request && !production) headers.set("X-Robots-Tag", "noindex, nofollow");
+  // On a production domain nobody else sets `frame-ancestors` (Cloudflare does not), so this site forbids framing itself.
+  // On any other host (the Higgsfield preview, workers.dev) it is left out: the deployment platform owns it there,
+  // and a second, intersecting policy can block the host preview.
   headers.set(
     "Content-Security-Policy",
     "default-src 'self'; " +
@@ -18,8 +20,10 @@ export function applySecurityHeaders(response: Response, request?: Request): Res
       "img-src 'self' data: https:; media-src 'self' blob: https:; " +
       "connect-src 'self' https:; " +
       "frame-src 'self' https://auth.higgsfield.app https://auth.higgsfield-dev.app; " +
-      "base-uri 'self'; form-action 'self' https://shop.magiccosmetics.co.uk",
+      "base-uri 'self'; form-action 'self' https://shop.magiccosmetics.co.uk" +
+      (production ? "; frame-ancestors 'none'" : ""),
   );
+  if (production) headers.set("X-Frame-Options", "DENY");
   headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
