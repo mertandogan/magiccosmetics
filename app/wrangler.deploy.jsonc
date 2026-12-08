@@ -1,0 +1,55 @@
+{
+  // Magic Cosmetics: kendi Cloudflare hesabında yayın ayarı.
+  //
+  // Bu dosyayı yalnızca .github/workflows/deploy-cloudflare.yml okur
+  // (`wrangler ... -c wrangler.deploy.jsonc`). Higgsfield'ın barındırma hattı onu kullanmaz;
+  // wrangler.jsonc yer tutucu olarak kalır ve değiştirilmez.
+  // Buradaki kimlikler (D1 id) gizli değildir. Gizli olan tek şey API token'dır
+  // ve yalnızca GitHub secret'ında durur.
+  "name": "magiccosmetics",
+
+  // `vite build` çıktısı: TanStack Start SSR paketi (`export default { fetch }`).
+  "main": "dist/server/server.js",
+  "compatibility_date": "2025-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // Statik dosyalar (dist/client) önce sunulur; "/" dahil diğer her yol SSR Worker'a düşer.
+  // run_worker_first açılmaz: Worker /assets/* isteklerini yakalayıp 404 verir.
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "none"
+  },
+
+  "vars": { "HF_ENV": "prod", "APP_SLUG": "magiccosmetics" },
+
+  // Blog yazıları. Şema migrations/0001_init.sql ve 0002_blog.sql dosyalarında (yalnızca ekleme yapar).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "magiccosmetics",
+      "database_id": "8a89e43f-038b-48f4-aabd-bb03ff9b5528",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // BLOG_INGEST_TOKEN bir secret'tır ve buraya yazılmaz. GitHub secret'ı olarak verilir, workflow Worker'a işler
+  // (ya da elle: `wrangler secret put BLOG_INGEST_TOKEN -c wrangler.deploy.jsonc`).
+
+  // Şimdilik özel alan adı yok: site https://magiccosmetics.<hesap-alt-alanı>.workers.dev adresinde açılır ve
+  // noindex gelir (kod yalnızca üretim alan adlarını indekslenebilir sayar).
+  "workers_dev": true
+
+  // LANSMAN GÜNÜ: bölgeler Cloudflare'de "active" olduktan sonra bu bloğun yorumu kaldırılır (PR ile).
+  // Özel alan adı, aynı adda CNAME/A kaydı olan bir ana bilgisayara bağlanamaz: önce apex A ve www CNAME
+  // kayıtları silinir. shop.magiccosmetics.co.uk Shopify'da kalır, ona dokunulmaz.
+  // Ayrıntı: DEPLOY-CLOUDFLARE.md, "Lansman günü".
+  //
+  // "routes": [
+  //   { "pattern": "magiccosmetics.co.uk", "custom_domain": true },
+  //   { "pattern": "www.magiccosmetics.co.uk", "custom_domain": true },
+  //   { "pattern": "magiccosmetics.com.tr", "custom_domain": true },
+  //   { "pattern": "www.magiccosmetics.com.tr", "custom_domain": true }
+  // ]
+}

@@ -70,7 +70,7 @@ export const orgLd = (locale: Locale = "en") => {
     "@id": `${origin}/#org`,
     name: BRAND.name,
     url: origin,
-    logo: `${origin}/favicon.svg`,
+    logo: `${origin}/assets/brand/magic-emblem-512.png`,
     email: BRAND.email,
     description: makeT(locale)("Magic Cosmetics is a UK curl care and hair styling brand selling leave-in curl creams, curl treatments and hair styling powders direct to customers across the UK."),
     // The Turkish site has no Turkish company address yet, and the London one is for UK customers.

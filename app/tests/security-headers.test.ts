@@ -10,3 +10,18 @@ test("allows the host approval iframe and preserves the response", async () => {
   );
   expect(response.headers.get("content-security-policy")).not.toContain("frame-ancestors");
 });
+
+test("forbids framing on the production domains, and only there", () => {
+  for (const host of ["magiccosmetics.co.uk", "www.magiccosmetics.co.uk", "magiccosmetics.com.tr"]) {
+    const response = applySecurityHeaders(new Response("ok"), new Request(`https://${host}/`));
+    expect(response.headers.get("content-security-policy")).toContain("; frame-ancestors 'none'");
+    expect(response.headers.get("x-frame-options")).toBe("DENY");
+    expect(response.headers.get("x-robots-tag")).toBeNull();
+  }
+  for (const host of ["magiccosmetics.acme.workers.dev", "localhost:8787"]) {
+    const response = applySecurityHeaders(new Response("ok"), new Request(`https://${host}/`));
+    expect(response.headers.get("content-security-policy")).not.toContain("frame-ancestors");
+    expect(response.headers.get("x-frame-options")).toBeNull();
+    expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+  }
+});

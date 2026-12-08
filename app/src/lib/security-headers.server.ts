@@ -7,8 +7,11 @@ const MEASUREMENT_SCRIPTS = "https://www.googletagmanager.com https://tagmanager
 /**
  * The Content Security Policy. `measurement` adds the hosts of Tag Manager (GA4 and the Clarity, Meta and TikTok tags run inside it) to script-src,
  * and the style host of the Tag Manager preview panel to style-src. With it off the policy is exactly what it was before measurement existed.
+ * `production` adds `frame-ancestors 'none'`: on a production domain nobody else sets it (Cloudflare does not), so this site forbids framing itself.
+ * On any other host (the Higgsfield preview, workers.dev) it is left out: the deployment platform owns it there, and a second,
+ * intersecting policy can block the host preview.
  */
-export function contentSecurityPolicy(measurement: boolean): string {
+export function contentSecurityPolicy(measurement: boolean, production = false): string {
   return (
     "default-src 'self'; " +
     `script-src 'self' 'unsafe-inline'${measurement ? ` ${MEASUREMENT_SCRIPTS}` : ""}; ` +
@@ -17,7 +20,8 @@ export function contentSecurityPolicy(measurement: boolean): string {
     "img-src 'self' data: https:; media-src 'self' blob: https:; " +
     "connect-src 'self' https:; " +
     "frame-src 'self' https://auth.higgsfield.app https://auth.higgsfield-dev.app; " +
-    "base-uri 'self'; form-action 'self' https://shop.magiccosmetics.co.uk"
+    "base-uri 'self'; form-action 'self' https://shop.magiccosmetics.co.uk" +
+    (production ? "; frame-ancestors 'none'" : "")
   );
 }
 
@@ -27,10 +31,10 @@ export function contentSecurityPolicy(measurement: boolean): string {
  */
 export function applySecurityHeaders(response: Response, request?: Request): Response {
   const headers = new Headers(response.headers);
-  if (request && !isProductionHost(new URL(request.url).host)) headers.set("X-Robots-Tag", "noindex, nofollow");
-  // The deployment platform owns `frame-ancestors`; setting it here would add
-  // a second, intersecting policy that can block the host preview.
-  headers.set("Content-Security-Policy", contentSecurityPolicy(measurementEnabled()));
+  const production = request ? isProductionHost(new URL(request.url).host) : false;
+  if (request && !production) headers.set("X-Robots-Tag", "noindex, nofollow");
+  headers.set("Content-Security-Policy", contentSecurityPolicy(measurementEnabled(), production));
+  if (production) headers.set("X-Frame-Options", "DENY");
   headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");

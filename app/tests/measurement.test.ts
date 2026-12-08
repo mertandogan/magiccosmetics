@@ -201,6 +201,20 @@ describe("the Content Security Policy", () => {
     MEASUREMENT.gtmId = "GTM-TEST123";
     expect(header()).toBe(contentSecurityPolicy(true));
   });
+
+  test("on a production host it only adds frame-ancestors, with measurement or without", () => {
+    for (const measurement of [false, true]) {
+      expect(contentSecurityPolicy(measurement, true)).toBe(`${contentSecurityPolicy(measurement)}; frame-ancestors 'none'`);
+    }
+    expect(contentSecurityPolicy(true)).not.toContain("frame-ancestors");
+  });
+
+  test("the production response carries the measurement hosts and frame-ancestors together, a preview only the first", () => {
+    const production = applySecurityHeaders(new Response("ok"), new Request("https://magiccosmetics.co.uk/"));
+    expect(production.headers.get("Content-Security-Policy")).toBe(contentSecurityPolicy(true, true));
+    const preview = applySecurityHeaders(new Response("ok"), new Request("https://magiccosmetics.acme.workers.dev/"));
+    expect(preview.headers.get("Content-Security-Policy")).toBe(contentSecurityPolicy(true, false));
+  });
 });
 
 type Listener = (e: unknown) => void;

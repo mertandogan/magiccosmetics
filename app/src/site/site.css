@@ -52,11 +52,9 @@ html { background: #0a0b09; color-scheme: dark; -webkit-text-size-adjust: 100%; 
 .hdr { position: fixed; inset: 0 0 auto 0; z-index: 60; height: var(--hdr); border-bottom: 1px solid transparent; transition: background 0.3s, border-color 0.3s; }
 .hdr.is-solid, .hdr.is-open { background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); border-color: var(--line); }
 .hdr__in { display: flex; align-items: center; gap: 2rem; height: 100%; }
-.logo { display: inline-flex; align-items: baseline; gap: 0.45rem; text-decoration: none; line-height: 1; }
-.logo b { font-weight: 800; font-style: italic; font-size: 1.7rem; letter-spacing: -0.05em; }
-.logo i { display: inline-flex; width: 0.8rem; height: 0.8rem; color: var(--accent); transform: translateY(-0.95em); }
-.logo i svg { width: 100%; height: 100%; }
-.logo small { font: 500 0.6rem/1 var(--mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+.logo { display: inline-flex; align-items: center; text-decoration: none; line-height: 1; }
+.logo img { display: block; width: auto; height: 2.75rem; } /* brand artwork, as tall as the 44px controls so the 72px header keeps its height */
+.ftr__brand .logo img { height: 3.5rem; }
 .nav { display: flex; gap: 1.75rem; margin-left: auto; }
 .nav a { font-size: 0.95rem; text-decoration: none; color: var(--muted); transition: color 0.2s; padding: 0.5rem 0; }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--ink); }

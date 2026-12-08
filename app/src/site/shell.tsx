@@ -58,11 +58,7 @@ export function Logo() {
   const t = useT();
   return (
     <Link to="/" className="logo" aria-label={t("Magic Cosmetics home")}>
-      <b>Magic</b>{" "}
-      <i>
-        <Star />
-      </i>{" "}
-      <small>Cosmetics</small>
+      <img src="/assets/brand/magic-logo.svg" width={79} height={44} alt="" decoding="async" fetchPriority="high" />
     </Link>
   );
 }
