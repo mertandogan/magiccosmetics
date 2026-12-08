@@ -30,9 +30,9 @@ export const GUIDES: Guide[] = [
     readMins: 4,
     answer: "To define curls, apply a leave-in curl cream to soaking wet hair, scrunch upwards and leave your hair to dry without touching it. Start with a small amount and add more only if your curls still feel dry.",
     sections: [
-      { h: "What you need", ul: ["A gentle shampoo and a conditioner", "A wide-tooth comb or your fingers", "A leave-in curl cream", "A cotton t-shirt or microfibre towel", "A diffuser, if you like"] },
+      { h: "What do you need to define curls?", ul: ["A gentle shampoo and a conditioner", "A wide-tooth comb or your fingers", "A leave-in curl cream", "A cotton t-shirt or microfibre towel", "A diffuser, if you like"] },
       {
-        h: "The routine",
+        h: "How do you define curls step by step?",
         ol: [
           "Wash only as often as you need to. Most curly hair copes well with a few washes a week, and a gentle shampoo helps avoid stripping moisture.",
           "Condition and detangle. Work conditioner through from the mid-lengths to the ends and detangle gently with your fingers or a wide-tooth comb while it is still in.",
@@ -42,9 +42,9 @@ export const GUIDES: Guide[] = [
           "Scrunch out any stiffness. Once your hair is completely dry, scrunch gently to soften the curls.",
         ],
       },
-      { h: "Which curl cream to use", p: ["Curl Cream is a lightweight leave-in for every day. Avocado Oil Curl Cream is creamier, so it suits thirstier curls. For tired or frizz-prone curls, add a Curl Therapy treatment with keratin or protein."] },
-      { h: "Common mistakes", ul: ["Using too much product. Start small and add more only if you need it.", "Applying to dry, tangled hair. Define curls while they are wet.", "Rubbing hair with a towel.", "Touching curls while they dry."] },
-      { h: "Refreshing curls on day two", p: ["Dampen your hair with a little water, scrunch in a small amount of curl cream and let it dry. You do not need to wash your hair every day."] },
+      { h: "Which curl cream should you use?", p: ["Curl Cream is a lightweight leave-in for every day. Avocado Oil Curl Cream is creamier, so it suits thirstier curls. For tired or frizz-prone curls, add a Curl Therapy treatment with keratin or protein."] },
+      { h: "What are the most common mistakes when defining curls?", ul: ["Using too much product. Start small and add more only if you need it.", "Applying to dry, tangled hair. Define curls while they are wet.", "Rubbing hair with a towel.", "Touching curls while they dry."] },
+      { h: "How do you refresh curls on day two?", p: ["Dampen your hair with a little water, scrunch in a small amount of curl cream and let it dry. You do not need to wash your hair every day."] },
     ],
     products: ["curl-cream-pump-200ml", "avocado-oil-curl-cream-250ml", "curl-therapy-keratin-200ml"],
     faqs: [
@@ -54,7 +54,7 @@ export const GUIDES: Guide[] = [
       { q: "Is curl cream only for very curly hair?", a: "No. Wavy hair can benefit from curl cream too. Use a light hand and see how your waves respond." },
     ],
     related: ["why-is-my-curly-hair-frizzy", "how-to-use-hair-styling-powder"],
-    howToSection: "The routine",
+    howToSection: "How do you define curls step by step?",
   },
   {
     slug: "why-is-my-curly-hair-frizzy",
@@ -67,7 +67,7 @@ export const GUIDES: Guide[] = [
     answer: "Curly hair gets frizzy when it loses moisture and the outer layer of each strand lifts, so curl clumps break apart. The most common causes are dryness, rough drying, humidity, heat, over-washing, brushing dry curls and products that do not suit your hair.",
     sections: [
       {
-        h: "7 causes of frizzy curls and how to fix them",
+        h: "What are the 7 causes of frizzy curls, and how do you fix them?",
         ol: [
           "Dryness. Curly hair is naturally drier because scalp oils travel slowly down a curl. Use a leave-in curl cream after every wash and add a Curl Therapy treatment when your hair feels tired.",
           "Rough towel drying. Rubbing with a terry towel roughens the surface of the hair. Squeeze water out with a cotton t-shirt or microfibre towel instead.",
@@ -78,7 +78,7 @@ export const GUIDES: Guide[] = [
           "The wrong products. Heavy or drying products can weigh curls down or leave them rough. Choose a lightweight leave-in and use a small amount.",
         ],
       },
-      { h: "Where to start", p: ["If you only change one thing, apply curl cream to wet hair and leave your curls alone while they dry. Curl Cream is a lightweight everyday option, Avocado Oil Curl Cream suits thirstier curls, and Curl Therapy Keratin or Protein is a treatment for tired, frizz-prone curls."] },
+      { h: "Where should you start with frizzy curls?", p: ["If you only change one thing, apply curl cream to wet hair and leave your curls alone while they dry. Curl Cream is a lightweight everyday option, Avocado Oil Curl Cream suits thirstier curls, and Curl Therapy Keratin or Protein is a treatment for tired, frizz-prone curls."] },
     ],
     products: ["curl-cream-pump-200ml", "avocado-oil-curl-cream-pump-200ml", "curl-therapy-protein-200ml"],
     faqs: [
@@ -99,7 +99,7 @@ export const GUIDES: Guide[] = [
     answer: "Shake a small amount of styling powder onto dry hair, work it in at the roots with your fingertips and style as normal. Build up gradually: a little adds lift and a matte texture, and more adds stronger hold.",
     sections: [
       {
-        h: "How to apply styling powder",
+        h: "How do you apply hair styling powder?",
         ol: [
           "Start with dry hair. Powder grips best when hair is fully dry.",
           "Shake a small amount into your palm or straight onto the roots. A little goes a long way.",
@@ -108,8 +108,8 @@ export const GUIDES: Guide[] = [
           "Add more in small amounts until you reach the hold you want.",
         ],
       },
-      { h: "Which powder to pick", ul: ["GUM 01: strong hold, volume and texture.", "BERRY 02: flexible hold, so you can restyle through the day.", "MELON 03: a natural hold for a lighter look."], p: ["All three are matte, lightweight 20g powders."] },
-      { h: "Tips for the best result", ul: ["Apply to the roots rather than the lengths for lift.", "Shake into your palm first to avoid a cloud of powder.", "Use a small amount on fine hair. More is not always better.", "Wash it out with shampoo."] },
+      { h: "Which styling powder should you pick?", ul: ["GUM 01: strong hold, volume and texture.", "BERRY 02: flexible hold, so you can restyle through the day.", "MELON 03: a natural hold for a lighter look."], p: ["All three are matte, lightweight 20g powders."] },
+      { h: "How do you get the best result from styling powder?", ul: ["Apply to the roots rather than the lengths for lift.", "Shake into your palm first to avoid a cloud of powder.", "Use a small amount on fine hair. More is not always better.", "Wash it out with shampoo."] },
       { h: "Styling powder, wax or clay?", p: ["Powder is the lightest of the three and is a good choice when you want volume and a natural, matte look. Wax and clay add more weight and shape."] },
     ],
     products: ["hair-styling-powder-gum-01", "hair-styling-powder-berry-02", "hair-styling-powder-melon-03"],
@@ -120,7 +120,7 @@ export const GUIDES: Guide[] = [
       { q: "How much should I use?", a: "Start with a small amount and add more gradually. Too much can leave hair feeling stiff." },
     ],
     related: ["how-to-define-curls", "why-is-my-curly-hair-frizzy"],
-    howToSection: "How to apply styling powder",
+    howToSection: "How do you apply hair styling powder?",
   },
 ];
 

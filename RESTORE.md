@@ -3,6 +3,8 @@
 This branch holds the full buildable Higgsfield project behind the Magic Cosmetics UK site: the `scroll-scrub` website scaffold, the vendored `app/packages/`, the site's own code and its film, plate and OG media.
 Every file is byte-identical to the deployed Higgsfield build `76dfa46` (website `magiccosmetics-uk`, branch `main`), except for these deliberate differences:
 
+- Question-form H2 headings in the three guides: `app/src/site/guides.ts`, with the Turkish text in `app/src/site/i18n-tr.ts`. Not in the deployed build yet.
+- The measurement kit (cookie card, Tag Manager loader, CSP hosts), not in the deployed build yet. New: `app/src/site/measurement.ts`, `consent-core.ts`, `consent.ts`, `tag-manager.ts`, `consent-banner.tsx`, `app/tests/measurement.test.ts`, `app/MEASUREMENT.md`. Changed: `app/src/routes/__root.tsx`, `app/src/site/shell.tsx`, `app/src/site/site.css`, `app/src/lib/security-headers.server.ts`, and new Turkish strings in `i18n-tr.ts`. It does nothing until a container ID is set in `app/src/site/measurement.ts`, and the Content-Security-Policy is unchanged while it is off.
 - `app/src/app-meta.json`: `og_image_url` is the site's own `/assets/og/magic-og.jpg` instead of the identical copy on the Higgsfield CDN (see Share cover).
 - The root `.gitignore` also ignores `dist`, `.DS_Store` and `.tanstack` (Higgsfield's lists only `node_modules`; `app/.gitignore` is Higgsfield's own).
 

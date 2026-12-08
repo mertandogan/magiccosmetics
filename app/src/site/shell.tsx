@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { openConsentSettings, useCookieChoice } from "./consent";
 import { BRAND, CHECKOUT_LIVE, FREE_DELIVERY_OVER, SHOP_URL, SITE_URL, TR_DOMAIN_LIVE, TR_SITE_ORIGIN, shopFor } from "./data";
 import { GUIDES } from "./guides";
 import { useLocale, useT, type Locale } from "./i18n";
@@ -180,6 +181,7 @@ export function Footer() {
   const locale = useLocale();
   const shop = useShop();
   const tr = locale === "tr";
+  const cookieChoice = useCookieChoice();
   return (
     <footer className="ftr">
       <div className="wrap">
@@ -263,6 +265,11 @@ export function Footer() {
             </span>
           )}
           <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>
+          {cookieChoice ? (
+            <button type="button" onClick={openConsentSettings}>
+              {t("Cookie settings")}
+            </button>
+          ) : null}
           {tr ? (
             shop.ready ? null : <span>{t("Delivery information will be shared when the store opens.")}</span>
           ) : (
