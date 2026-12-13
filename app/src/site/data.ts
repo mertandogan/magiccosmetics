@@ -8,7 +8,7 @@ export const SITE_URL = "https://magiccosmetics.co.uk";
  * Today that store is served from magiccosmetics.co.uk. When this site takes over that domain, the store moves to shop.magiccosmetics.co.uk,
  * and this MUST be flipped to true first: otherwise every shop link would point back at this site.
  */
-export const CHECKOUT_LIVE = false;
+export const CHECKOUT_LIVE = true;
 export const SHOP_URL = CHECKOUT_LIVE ? "https://shop.magiccosmetics.co.uk" : "https://magiccosmetics.co.uk";
 export const SHOP_HOST = SHOP_URL.replace("https://", "");
 /**
