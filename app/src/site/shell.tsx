@@ -306,7 +306,7 @@ export function useReveal() {
 }
 
 /** Page frame shared by every route: header, main, footer and the floating Shop now. */
-export function Shell({ children, ctaHref, ctaLabel }: { children: ReactNode; ctaHref?: string; ctaLabel?: string }) {
+export function Shell({ children, ctaHref, ctaLabel, trCtaHref }: { children: ReactNode; ctaHref?: string; ctaLabel?: string; trCtaHref?: string }) {
   const t = useT();
   const tr = useLocale() === "tr";
   useReveal();
@@ -318,8 +318,8 @@ export function Shell({ children, ctaHref, ctaLabel }: { children: ReactNode; ct
       <Header />
       <main id="main">{children}</main>
       <Footer />
-      {/* The store links that pages pass are the English store's; the Turkish site always uses its own button. */}
-      <FloatingCta href={tr ? undefined : ctaHref} label={tr ? undefined : ctaLabel} />
+      {/* The store links that pages pass (ctaHref) are the English store's. The Turkish site uses the Turkish store's page for the same product or collection when the page gives one (trCtaHref), otherwise its own Shop now. */}
+      <FloatingCta href={tr ? trCtaHref : ctaHref} label={tr ? undefined : ctaLabel} />
     </div>
   );
 }

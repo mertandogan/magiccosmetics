@@ -1,7 +1,7 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 
 import { currentLocale } from "@/site/current-locale";
-import { faqsIn, money, pimg, productByKey, productTitle, shopUrl, type Product } from "@/site/data";
+import { faqsIn, money, pimg, productByKey, productTitle, shopUrl, storeUrlFor, type Product } from "@/site/data";
 import { GUIDES, guideBySlug } from "@/site/guides";
 import { makeT, useLocale, useT, type Locale } from "@/site/i18n";
 import { productAlt } from "@/site/sections";
@@ -56,7 +56,7 @@ function GuidePage() {
   const prods = g.products.map((k) => productByKey(k)).filter((p): p is Product => Boolean(p));
   const related = GUIDES.filter((x) => g.related.includes(x.slug));
   return (
-    <Shell ctaHref={prods[0] ? shopUrl(prods[0]) : undefined}>
+    <Shell ctaHref={prods[0] ? shopUrl(prods[0]) : undefined} trCtaHref={prods[0] ? (storeUrlFor(prods[0], "tr") ?? undefined) : undefined}>
       <article className="page">
         <div className="article">
           <Crumbs

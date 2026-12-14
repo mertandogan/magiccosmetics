@@ -44,7 +44,7 @@ Bu PR (`TR_DOMAIN_LIVE = true`, `TR_SHOP_URL = null`, `.com.tr` `routes`) yalnı
 1. Cloudflare DNS: `A @` ve `CNAME www` kayıtlarını sil (`shop` kalır).
 2. Bu PR'ı birleştir, Actions > Deploy to Cloudflare, `dry_run` kapalı.
 3. Doğrulama: `https://magiccosmetics.com.tr/` 200, `lang="tr-TR"`, `X-Robots-Tag` yok, `X-Frame-Options: DENY`, kanonik `https://magiccosmetics.com.tr/`; `www` apex'e tek adımda 301; `/robots.txt` indekse izin veriyor ve TR sitemap'ini gösteriyor; "Şimdi al" yerine "çok yakında" ve `/pages/contact`.
-4. TR mağaza açıldığı gün (şifre sayfası kalktığında): `TR_SHOP_URL` mağaza adresine geri verilir, `TR_STORE_PRODUCTS` mağazadaki ürün tutamaklarıyla doldurulur, ölçüm ve CSP `form-action` kontrol edilir.
+4. TR mağaza açıldığı gün (şifre sayfası kalktığında): `TR_SHOP_URL` mağaza adresine geri verilir, `TR_STORE_PRODUCTS` ve `TR_STORE_COLLECTIONS` mağazadaki tutamaklarla doldurulur, ölçüm ve CSP `form-action` kontrol edilir. Bu adımı `claude/tr-shop-links` PR'ı yapar (tutamaklar 14 Aralık 2026'da mağazadan doğrulandı); yalnızca şifre sayfası kalktıktan sonra birleştirilir, aksi halde TR sitesi açık olmayan bir mağazaya "Şimdi al" der. `form-action` değişmez: TR sitesinde mağazaya giden bir form yok (bülten formu yalnızca İngilizce sitede), düğmeler düz bağlantı.
 
 `TR_DOMAIN_LIVE` açıkken dil düğmesi ve `hreflang` İngilizce tarafı `magiccosmetics.co.uk` adresine gösterir. UK alan adı henüz Shopify mağazasıyken bu bağlantılar mağazada karşılığı olmayan yollar için 404 verir; UK lansmanı bu pencereyi kapatır.
 

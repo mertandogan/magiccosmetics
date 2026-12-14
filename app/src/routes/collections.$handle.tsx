@@ -1,7 +1,7 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 
 import { currentLocale } from "@/site/current-locale";
-import { COLLECTIONS, COLLECTION_CHOICES, originFor, productsIn, shopCollectionUrl } from "@/site/data";
+import { COLLECTIONS, COLLECTION_CHOICES, originFor, productsIn, shopCollectionUrl, storeCollectionUrlFor } from "@/site/data";
 import { GUIDES } from "@/site/guides";
 import { makeT, useT } from "@/site/i18n";
 import { ProductCell } from "@/site/sections";
@@ -48,7 +48,7 @@ function Collection() {
   const items = productsIn(handle);
   const guides = GUIDES.filter((g) => c.guides.includes(g.slug));
   return (
-    <Shell ctaHref={shopCollectionUrl(handle)}>
+    <Shell ctaHref={shopCollectionUrl(handle)} trCtaHref={storeCollectionUrlFor(handle, "tr") ?? undefined}>
       <section className="page">
         <div className="wrap">
           <Crumbs

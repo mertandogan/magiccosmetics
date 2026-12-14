@@ -14,16 +14,33 @@ export const SHOP_HOST = SHOP_URL.replace("https://", "");
 /**
  * Turkish site (see magic-cosmetics-tr-en-plan). TR_DOMAIN_LIVE: magiccosmetics.com.tr serves this site, so the language switch and the redirect go there.
  * GEO_REDIRECT_LIVE: send first-time visitors from Turkey to the Turkish site; switched on only after the owner approves.
- * TR_SHOP_URL: the Turkish Shopify store. Murat opened it on 2026-12-06 at shop.magiccosmetics.com.tr and asked for Shop now to go there (its DNS record
- * was still missing that day). Set to null to bring back "coming soon" instead of Shop now. It is null while the store only shows its password page
- * ("Opening soon", checked 2026-12-08): the Turkish pages must not say the store is open. Put the store address back the day the password page is removed.
+ * TR_SHOP_URL: the Turkish Shopify store, shop.magiccosmetics.com.tr (Murat opened it on 2026-12-06 and asked for Shop now to go there). While it is set, every
+ * Turkish "Coming soon" becomes Shop now and the Turkish pages say the store is open. Set it to null to bring "coming soon" back, and keep it null while the
+ * store only shows its password page ("Opening soon"): the Turkish pages must not say the store is open before it is.
  */
 export const TR_SITE_ORIGIN = "https://magiccosmetics.com.tr";
 export const TR_DOMAIN_LIVE = true;
 export const GEO_REDIRECT_LIVE = false;
-export const TR_SHOP_URL: string | null = null;
-/** The Turkish store's own product handles, by our product key. Empty until its products exist: every Turkish Shop now then goes to the store's front page and the cards show no Add to bag. */
-export const TR_STORE_PRODUCTS: Record<string, string> = {};
+export const TR_SHOP_URL: string | null = "https://shop.magiccosmetics.com.tr";
+/**
+ * The Turkish store's own product handles, by our product key. They match the English store's today; each was ACTIVE and on the Online Store when checked on 2026-12-14.
+ * A product missing here sends its Turkish Shop now to the store's front page, and its card shows no Add to bag.
+ */
+export const TR_STORE_PRODUCTS: Record<string, string> = {
+  "curl-cream-200ml": "magic-cosmetics-curl-cream-200ml",
+  "curl-cream-pump-200ml": "magic-cosmetics-curl-cream-pump-200ml",
+  "curl-cream-pump-400ml": "magic-cosmetics-curl-cream-pump-400ml",
+  "avocado-oil-curl-cream-250ml": "magic-cosmetics-avocado-oil-curl-cream-250ml",
+  "avocado-oil-curl-cream-pump-200ml": "magic-cosmetics-avocado-oil-curl-cream-pump-200ml",
+  "avocado-oil-curl-cream-pump-400ml": "magic-cosmetics-avocado-oil-curl-cream-pump-400ml",
+  "curl-therapy-keratin-200ml": "magic-cosmetics-curl-therapy-keratin-200ml",
+  "curl-therapy-protein-200ml": "magic-cosmetics-curl-therapy-protein-200ml",
+  "hair-styling-powder-gum-01": "magic-cosmetics-hair-styling-powder-20g-gum-01",
+  "hair-styling-powder-berry-02": "magic-cosmetics-hair-styling-powder-20g-berry-02",
+  "hair-styling-powder-melon-03": "magic-cosmetics-hair-styling-powder-20g-melon-03",
+};
+/** The Turkish store's own collection handles, by our collection key (both on the Online Store with 8 and 4 products when checked on 2026-12-14). */
+export const TR_STORE_COLLECTIONS: Record<string, string> = { "curl-care": "curl-care-treatment", "styling-powder": "powder-wax" };
 /** Where Shop now goes in each language. The Turkish site has no store until TR_SHOP_URL is set, so it points to the contact page and says "coming soon". */
 export function shopFor(locale: Locale): { href: string; ready: boolean } {
   if (locale === "tr") return TR_SHOP_URL ? { href: TR_SHOP_URL, ready: true } : { href: "/pages/contact", ready: false };
@@ -263,6 +280,11 @@ export const storeUrlFor = (p: Product, locale: Locale): string | null => {
   if (locale !== "tr") return shopUrl(p);
   const handle = TR_STORE_PRODUCTS[p.key];
   return TR_SHOP_URL && handle ? `${TR_SHOP_URL}/products/${handle}` : null;
+};
+/** A collection in the store of a language: the English store's, or the Turkish store's once TR_SHOP_URL is set (null before that). A collection with no handle of its own goes to the whole catalogue. */
+export const storeCollectionUrlFor = (handle: string, locale: Locale): string | null => {
+  if (locale !== "tr") return shopCollectionUrl(handle);
+  return TR_SHOP_URL ? `${TR_SHOP_URL}/collections/${TR_STORE_COLLECTIONS[handle] ?? "all"}` : null;
 };
 /** The lowest curl care price, shown as "from" wherever the site talks about price. */
 export const FROM_PRICE = money(Math.min(...productsIn("curl-care").map((p) => p.price)));
