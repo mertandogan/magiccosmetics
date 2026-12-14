@@ -80,6 +80,8 @@ interface RuntimeSegment extends Segment {
   start: number;
   end: number;
   current: number;
+  /** Time of the last easing step, in the clock of requestAnimationFrame. */
+  easedAt: number;
   target: number;
   visible: boolean;
   loading: boolean;
@@ -96,6 +98,15 @@ interface Controller {
 }
 
 type ThemeStyle = CSSProperties & Record<`--ss-${string}`, string | number>;
+
+/** Every clip in /assets/world is encoded at 24 fps. A seek anywhere inside a frame shows that frame. */
+const FRAME_RATE = 24;
+
+/**
+ * Time constant of the easing between the scroll position and the film. 75 ms is the old "20% per frame" at 60 Hz,
+ * but it holds on a 120 Hz phone and when a slow frame is dropped, because it is measured in time and not in frames.
+ */
+const EASE_MS = 75;
 
 const clamp = (value: number, min = 0, max = 1) =>
   Math.min(max, Math.max(min, value));
@@ -223,10 +234,14 @@ export function ScrollScrub({
     const isMobile = () => coarsePointer || smallViewport.matches;
     const sourceFor = (segment: RuntimeSegment) =>
       isMobile() && segment.mobileClip ? segment.mobileClip : segment.clip;
+    const progressBar = root.querySelector<HTMLElement>(
+      ".scroll-scrub__progress"
+    );
     const runtime: RuntimeSegment[] = segments.map((segment, index) => ({
       ...segment,
       band: bandNodes[index],
       current: 0,
+      easedAt: 0,
       end: 0,
       failed: false,
       layer: layerNodes[index],
@@ -284,6 +299,43 @@ export function ScrollScrub({
       }
       total = Math.max(runtime.at(-1)?.end ?? viewportHeight, viewportHeight);
       dirty = true;
+    };
+
+    /**
+     * Moves one clip towards the frame the scroll position asks for. It runs every animation frame, and again the
+     * moment a seek lands, so the next seek starts at once instead of waiting for the next frame.
+     */
+    const driveVideo = (segment: RuntimeSegment, now: number) => {
+      const elapsed = Math.min(Math.max(now - segment.easedAt, 0), 100);
+      segment.easedAt = now;
+      const { video } = segment;
+      if (!video || !segment.ready) {
+        return;
+      }
+
+      if (segment.visible) {
+        segment.current +=
+          (segment.target - segment.current) * (1 - Math.exp(-elapsed / EASE_MS));
+      } else {
+        // Out of sight: no easing and no frame by frame seeking. One jump to the frame the clip waits at keeps it
+        // from competing with the visible clip for the decoder, and it is already in place when it fades in.
+        segment.current = segment.target;
+      }
+
+      if (video.seeking || !Number.isFinite(video.duration)) {
+        return;
+      }
+      const frames = Math.max(1, Math.round(video.duration * FRAME_RATE));
+      const wanted = Math.min(frames - 1, Math.floor(clamp(segment.current) * frames));
+      // Only a different frame is worth a seek. Aim at the middle of the frame so rounding can never pick its neighbour;
+      // the small margin keeps a browser that reports the frame's own start time (or rounds it) from looking one frame short.
+      if (Math.floor(video.currentTime * FRAME_RATE + 0.05) !== wanted) {
+        try {
+          video.currentTime = (wanted + 0.5) / FRAME_RATE;
+        } catch {
+          // Keep the last painted frame while the browser catches up.
+        }
+      }
     };
 
     const primeVideo = async (video?: HTMLVideoElement) => {
@@ -394,6 +446,16 @@ export function ScrollScrub({
           },
           { once: true }
         );
+        // Every landed seek starts the next one straight away (see driveVideo).
+        video.addEventListener("seeked", () => {
+          if (
+            !destroyed &&
+            segment.video === video &&
+            segment.loadedSource === source
+          ) {
+            driveVideo(segment, window.performance.now());
+          }
+        });
 
         segment.layer.append(video);
         segment.objectUrl = objectUrl;
@@ -468,37 +530,12 @@ export function ScrollScrub({
         onActiveRef.current?.(active);
       }
 
-      root.style.setProperty("--ss-progress", String(clamp(y / total)));
+      // Set on the bar itself, not on the root: a custom property that changes on the root restyles every
+      // element below it, the videos included, on every scroll frame.
+      progressBar?.style.setProperty("--ss-progress", String(clamp(y / total)));
     };
 
-    const updateVideos = () => {
-      for (const segment of runtime) {
-        const { video } = segment;
-        if (!video || !segment.ready || video.seeking) {
-          continue;
-        }
-        if (
-          !segment.visible &&
-          Math.abs(segment.current - segment.target) < 0.002
-        ) {
-          continue;
-        }
-
-        segment.current += (segment.target - segment.current) * 0.2;
-        const targetTime =
-          clamp(segment.current, 0, 0.999) * (video.duration || 1);
-        const epsilon = isMobile() ? 0.02 : 0.008;
-        if (Math.abs(video.currentTime - targetTime) > epsilon) {
-          try {
-            video.currentTime = targetTime;
-          } catch {
-            // Keep the last painted frame while the browser catches up.
-          }
-        }
-      }
-    };
-
-    const tick = () => {
+    const tick = (now: number) => {
       if (destroyed) {
         return;
       }
@@ -506,7 +543,9 @@ export function ScrollScrub({
         dirty = false;
         readScroll();
       }
-      updateVideos();
+      for (const segment of runtime) {
+        driveVideo(segment, now);
+      }
       frame = window.requestAnimationFrame(tick);
     };
 
@@ -590,7 +629,7 @@ export function ScrollScrub({
       window.removeEventListener("touchstart", onFirstGesture);
       window.removeEventListener("load", onWindowLoad);
       window.clearTimeout(postersTimer);
-      root.style.removeProperty("--ss-progress");
+      progressBar?.style.removeProperty("--ss-progress");
       delete root.dataset.activeSection;
 
       for (const segment of runtime) {
