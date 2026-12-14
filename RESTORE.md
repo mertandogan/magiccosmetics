@@ -40,8 +40,8 @@ The Turkish version uses the English text as the key. The Turkish text is in `ap
 
 - `TR_DOMAIN_LIVE` (false): canonical links, hreflang and the language switch use the two domains. Flip it together with pointing magiccosmetics.com.tr at this site, otherwise Turkish pages name the English URLs as canonical.
 - `GEO_REDIRECT_LIVE` (false): sends a first visit from Turkey to the Turkish site. Needs the owner's go-ahead.
-- `TR_SHOP_URL`: the Turkish Shopify store, `https://shop.magiccosmetics.com.tr`. Set it to `null` to show "coming soon" instead of Shop now.
-- `TR_STORE_PRODUCTS`: our product keys mapped to the Turkish store's product handles. Empty until the handles are known, so every Turkish Shop now goes to the store's front page.
+- `TR_SHOP_URL`: the Turkish Shopify store, `https://shop.magiccosmetics.com.tr`. While it is set, the Turkish site says Shop now and that the store is open. Set it to `null` to show "coming soon" instead, and keep it `null` while the store only shows its password page.
+- `TR_STORE_PRODUCTS` and `TR_STORE_COLLECTIONS`: our product and collection keys mapped to the Turkish store's own handles (checked against the store on 2026-12-14). A product without a handle sends its Turkish Shop now to the store's front page, and its card shows no Add to bag.
 
 ## Powder images
 

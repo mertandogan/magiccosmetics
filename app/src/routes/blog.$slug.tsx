@@ -3,7 +3,7 @@ import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { fetchBlogPost } from "@/lib/api/blog.functions";
 import type { BlogPost } from "@/site/blog-types";
 import { currentLocale } from "@/site/current-locale";
-import { money, pimg, productByKey, productTitle, shopUrl, type Product } from "@/site/data";
+import { money, pimg, productByKey, productTitle, shopUrl, storeUrlFor, type Product } from "@/site/data";
 import { BlogCards, productAlt } from "@/site/sections";
 import { blogPostingLd, breadcrumbLd, faqLd, orgLd, pageHead } from "@/site/seo";
 import { Crumbs, Shell, prodLink } from "@/site/shell";
@@ -66,7 +66,7 @@ function BlogPostPage() {
   const { post, related } = Route.useLoaderData();
   const prods = productsFor(post);
   return (
-    <Shell ctaHref={prods[0] ? shopUrl(prods[0]) : undefined}>
+    <Shell ctaHref={prods[0] ? shopUrl(prods[0]) : undefined} trCtaHref={prods[0] ? (storeUrlFor(prods[0], "tr") ?? undefined) : undefined}>
       <article className="page">
         <div className="article">
           <Crumbs

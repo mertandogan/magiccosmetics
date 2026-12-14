@@ -63,7 +63,7 @@ function ProductPage() {
   // The English store has a page for each product. The Turkish site sends everyone to its own store, or to "coming soon" until that exists.
   const buy = tr ? (storeUrlFor(p, "tr") ?? shop.href) : shopUrl(p);
   return (
-    <Shell ctaHref={shopUrl(p)}>
+    <Shell ctaHref={shopUrl(p)} trCtaHref={storeUrlFor(p, "tr") ?? undefined}>
       <section className="page">
         <div className="wrap">
           <Crumbs
