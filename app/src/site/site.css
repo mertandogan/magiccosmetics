@@ -51,6 +51,8 @@ html { background: #0a0b09; color-scheme: dark; -webkit-text-size-adjust: 100%; 
 /* ---------- header ---------- */
 .hdr { position: fixed; inset: 0 0 auto 0; z-index: 60; height: var(--hdr); border-bottom: 1px solid transparent; transition: background 0.3s, border-color 0.3s; }
 .hdr.is-solid, .hdr.is-open { background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); border-color: var(--line); }
+/* On phones and tablets the header is plain solid: a blur over the scrolling film makes Safari repaint the video behind it on every seek, which shows as flicker. */
+@media (max-width: 860px), (hover: none) and (pointer: coarse) { .hdr.is-solid, .hdr.is-open { background: var(--bg); backdrop-filter: none; } }
 .hdr__in { display: flex; align-items: center; gap: 2rem; height: 100%; }
 .logo { display: inline-flex; align-items: center; text-decoration: none; line-height: 1; }
 .logo img { display: block; width: auto; height: 2.75rem; } /* brand artwork, as tall as the 44px controls so the 72px header keeps its height */
@@ -432,6 +434,7 @@ html { background: #0a0b09; color-scheme: dark; -webkit-text-size-adjust: 100%; 
   .minis { grid-template-columns: minmax(0, 1fr); }
   .blog__grid { grid-template-columns: minmax(0, 1fr); }
   .deal:hover { transform: none; }
+  .deal { backdrop-filter: none; background: var(--surface); }
   .fact { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
 }
 @media (max-width: 860px) {
